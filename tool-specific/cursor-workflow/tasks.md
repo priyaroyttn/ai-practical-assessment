@@ -12,7 +12,7 @@ step before moving on.
 - [ ] Create `support_ticket.install` with empty install/uninstall hooks
 - [ ] Create `support_ticket.routing.yml`, `support_ticket.links.menu.yml`, `support_ticket.permissions.yml`, `support_ticket.services.yml`
 - [ ] Create PSR-4 folders: `src/Entity/`, `src/StateMachine/`, `src/Controller/`, `src/Form/`
-- [ ] Create `templates/`, `css/`, `tests/src/Kernel/`, `tests/src/Functional/`
+- [ ] Create `templates/`, `css/`, `tests/src/Unit/`, `tests/src/Kernel/`, `tests/src/Functional/`
 - [ ] Verify: copy module to site, `drush en support_ticket -y`
 
 ## 2. Ticket entity
@@ -97,6 +97,7 @@ step before moving on.
 
 ## 12. Tests
 
+- [ ] Unit tests: `TicketStateMachine` valid/invalid transitions (no full Drupal bootstrap)
 - [ ] Kernel tests: each valid transition passes
 - [ ] Kernel tests: invalid transitions rejected (skip, backward, terminal)
 - [ ] Kernel tests: required-field validation on ticket and comment

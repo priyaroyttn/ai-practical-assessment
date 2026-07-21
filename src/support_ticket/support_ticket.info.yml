@@ -1,0 +1,8 @@
+name: 'Support Ticket'
+type: module
+description: 'Support ticket management with custom entities and a guarded status state machine.'
+core_version_requirement: ^11
+package: Custom
+php: 8.3
+dependencies:
+  - drupal:jsonapi

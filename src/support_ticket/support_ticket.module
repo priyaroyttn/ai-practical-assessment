@@ -1,0 +1,21 @@
+<?php
+
+/**
+ * @file
+ * Primary module hooks for Support Ticket.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Routing\RouteMatchInterface;
+
+/**
+ * Implements hook_help().
+ */
+function support_ticket_help(string $route_name, RouteMatchInterface $route_match): string|array|null {
+  if ($route_name === 'help.page.support_ticket') {
+    return '<p>' . t('Manage support tickets, comments, and status transitions.') . '</p>';
+  }
+
+  return NULL;
+}

@@ -1,0 +1,22 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the Support Ticket module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_install().
+ */
+function support_ticket_install(): void {
+  // Seed users, roles, and sample tickets will be added in a later step.
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function support_ticket_uninstall(): void {
+  // Entity tables are removed automatically when custom entities are uninstalled.
+}
