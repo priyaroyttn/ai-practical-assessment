@@ -90,3 +90,24 @@ LOG THIS PROMPT → ai-prompts/planning.md
 **AI response summary:** Wrote full `requirements-analysis.md` with all requested sections: plain-language understanding, 11 mapped functional requirements, non-functional requirements, Drupal 11 and core-user assumptions, 10 PO clarification questions, and edge-case tables for invalid transitions, validation failures, comments on closed tickets, empty search, and bad user references.
 **What I accepted:** "added requirements-analysis.md for full requirements"
 **What I changed:** "Accepted All"
+
+---
+
+**Activity:** planning
+**Prompt (verbatim or summary):**
+> **Prompt 1.2 — acceptance criteria (checklist)**
+```
+Write acceptance-criteria.md as GitHub-style checkboxes grouped under: Core, Validation,
+Error Handling, Testing, Documentation. The Core section must include the 11 Core acceptance
+criteria for Option 1 (create via UI; view all from DB; open detail; update fields + reassign;
+add comments; status changes only via valid transitions and invalid rejected; keyword search +
+status filter; data survives restart; backend validation prevents invalid records; no secrets
+committed; state-machine integration tests pass). Also copy this file's content into
+tool-specific/cursor-workflow/acceptance-criteria.md.
+
+LOG THIS PROMPT → ai-prompts/planning.md
+```
+
+**AI response summary:** Wrote `acceptance-criteria.md` with GitHub-style checkboxes in five groups (Core with all 11 required criteria, plus Validation, Error Handling, Testing, Documentation). Mirrored identical content to `tool-specific/cursor-workflow/acceptance-criteria.md`.
+**What I accepted:** "Added full acceptance criteria"
+**What I changed:** "Accepted All"
