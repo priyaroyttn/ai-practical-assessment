@@ -66,3 +66,27 @@ LOG THIS PROMPT → ai-prompts/planning.md
 **AI response summary:** Filled `.cursorrules` with full project rules (stack, entities, state machine, engineering standards, working agreement). Mirrored rules into `cursor-rules-or-instructions.md` with a standards-enforcement note. Wrote one-page `project-context.md` covering system overview, entities, state machine, tech approach, and repo-to-site mapping.
 **What I accepted:** "filled rule files with the assignment requirements"
 **What I changed:** "I made changes in .cursorriules file in Working agreement section"
+
+---
+
+**Activity:** planning
+**Prompt (verbatim or summary):**
+> **Prompt 1.1 — requirement analysis**
+```
+Write requirements-analysis.md for Project Option 1 (Support Ticket Management System) built
+as a Drupal 11 custom module. Use these sections: Selected Project Option; My Understanding
+(in plain words); Functional Requirements (map each Core feature: create/list/detail/update/
+reassign/status-transition/comment/search+status-filter/persistence/validation/UI error states);
+Non-Functional Requirements (persistence, validation-in-backend, security/no-secrets,
+maintainability, testability); Assumptions (incl. WHY Drupal 11 is a valid Backend-Heavy choice
+even though the brief lists React/Node/Java/Python as examples, and WHY the seeded User reuses
+Drupal core users); Clarifications (questions I'd ask a product owner); Edge Cases (invalid
+state transitions, missing required fields, commenting on a closed/cancelled ticket, empty
+search, reassigning to a non-existent user).
+
+LOG THIS PROMPT → ai-prompts/planning.md
+```
+
+**AI response summary:** Wrote full `requirements-analysis.md` with all requested sections: plain-language understanding, 11 mapped functional requirements, non-functional requirements, Drupal 11 and core-user assumptions, 10 PO clarification questions, and edge-case tables for invalid transitions, validation failures, comments on closed tickets, empty search, and bad user references.
+**What I accepted:** "added requirements-analysis.md for full requirements"
+**What I changed:** "Accepted All"
