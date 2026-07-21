@@ -111,3 +111,25 @@ LOG THIS PROMPT → ai-prompts/planning.md
 **AI response summary:** Wrote `acceptance-criteria.md` with GitHub-style checkboxes in five groups (Core with all 11 required criteria, plus Validation, Error Handling, Testing, Documentation). Mirrored identical content to `tool-specific/cursor-workflow/acceptance-criteria.md`.
 **What I accepted:** "Added full acceptance criteria"
 **What I changed:** "Accepted All"
+
+---
+
+**Activity:** planning
+**Prompt (verbatim or summary):**
+> **Prompt 1.3 — implementation plan + tasks + spec**
+```
+Write implementation-plan.md (sections: Overview; Task Breakdown; Milestones; AI Usage Plan;
+Risks; Mitigation) for building the support_ticket Drupal 11 module in this order: module
+scaffold -> Ticket entity -> Comment entity -> seed users -> state-machine service -> CRUD
+controllers/forms -> status-transition endpoint -> comments -> search+status filter -> UI
+templates with empty/error states -> JSON:API/REST exposure -> tests -> docs.
+Then write tool-specific/cursor-workflow/tasks.md as an ordered, checkable task list matching
+that order, and tool-specific/cursor-workflow/spec.md as a concise technical spec (entities,
+fields, transitions, endpoints, validation rules).
+
+LOG THIS PROMPT → ai-prompts/planning.md
+```
+
+**AI response summary:** Wrote `implementation-plan.md` (overview, 13-step task breakdown table, 5 milestones, AI usage plan, risks/mitigation). Created `tasks.md` as 13 ordered checkbox sections matching the build sequence. Created `spec.md` with entities, fields, transitions, UI/JSON:API/REST endpoints, validation rules, permissions, and out-of-scope items.
+**What I accepted:** "implementation-plan.md file changes"
+**What I changed:** "Accepted All"
