@@ -34,3 +34,35 @@ List every file you created.
 **AI response summary:** <1–3 lines: what files it created/changed, what it did>
 **What I accepted:** "I accepted All Root markdown (H1 heading only) files and  folders created"
 **What I changed:** "Nothing"
+
+---
+
+**Activity:** planning
+**Prompt (verbatim or summary):**
+> **Prompt 0.2 — write persistent context (.cursorrules + project-context + spec)**
+```
+Fill in three files with our persistent project context so all future work is spec-driven.
+
+1. .cursorrules — write the full project rules: stack is Drupal 11 custom module
+   `support_ticket` at src/support_ticket/, PHP 8.3+, no deprecated APIs; Ticket and Comment
+   are custom content entities in code; seeded User uses Drupal core user entity via
+   hook_install; no user-management UI. Include the exact ticket state machine
+   (Open->In Progress; In Progress->Resolved; Resolved->Closed; Open->Cancelled;
+   In Progress->Cancelled) enforced server-side and rejected clearly in the UI; backend
+   validation of required fields; data must persist across restarts; no secrets in repo.
+   Include engineering standards (Drupal coding standards, dependency injection, thin
+   controllers, state-machine logic in a service, integration tests for transitions) and a
+   working agreement (Cursor creates all files; small reviewable changes; on "LOG THIS PROMPT"
+   append a structured entry to the named ai-prompts file).
+2. tool-specific/cursor-workflow/cursor-rules-or-instructions.md — mirror the same rules and
+   add a short note on how these rules enforce standards across the project.
+3. tool-specific/cursor-workflow/project-context.md — 1 page: what the system is, the entities,
+   the state machine, the tech approach (custom module, JSON:API/REST + Drupal-rendered UI),
+   and how the repo maps to a running Drupal 11 site.
+
+LOG THIS PROMPT → ai-prompts/planning.md
+```
+
+**AI response summary:** Filled `.cursorrules` with full project rules (stack, entities, state machine, engineering standards, working agreement). Mirrored rules into `cursor-rules-or-instructions.md` with a standards-enforcement note. Wrote one-page `project-context.md` covering system overview, entities, state machine, tech approach, and repo-to-site mapping.
+**What I accepted:** "filled rule files with the assignment requirements"
+**What I changed:** "I made changes in .cursorriules file in Working agreement section"
