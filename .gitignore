@@ -63,3 +63,17 @@
 /drush
 /drupal.phar
 /drupal
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+# Drupal local
+settings.local.php
+*.sql
+*.sql.gz
+# Env
+.env
+.env.*
+# Never commit a full Drupal site — we ship only the module
+web/
+vendor/
