@@ -54,40 +54,64 @@ final class TicketListBuilder extends EntityListBuilder {
    * {@inheritdoc}
    */
   public function render(): array {
-    $build = [];
-
+    $add_ticket = NULL;
     if ($this->currentUser->hasPermission('create support tickets')
       || $this->currentUser->hasPermission('administer support tickets')) {
-      $build['add_ticket'] = [
+      $add_ticket = [
         '#type' => 'link',
         '#title' => $this->t('Add ticket'),
         '#url' => Url::fromRoute('entity.ticket.add_form'),
         '#attributes' => [
           'class' => ['button', 'button--action', 'button--primary'],
         ],
-        '#weight' => -20,
       ];
     }
 
-    $build['filter_form'] = $this->formBuilder->getForm(TicketListFilterForm::class);
-    $build['filter_form']['#weight'] = -10;
+    $filter_form = $this->formBuilder->getForm(TicketListFilterForm::class);
+    $entity_ids = $this->getEntityIds();
 
-    $build += parent::render();
+    $table = NULL;
+    $pager = NULL;
+    $empty_state = NULL;
 
-    if (empty($this->getEntityIds())) {
-      $build['table']['#empty'] = $this->hasActiveFilters()
-        ? $this->t('No tickets match your search. Try different keywords or clear the filters.')
-        : (isset($build['add_ticket'])
-          ? $this->t('No tickets yet. Use the Add ticket button above to create one.')
-          : $this->t('No tickets yet.'));
+    if ($entity_ids === []) {
+      $has_filters = $this->hasActiveFilters();
+      $empty_state = [
+        '#theme' => 'support_ticket_empty_state',
+        '#title' => $has_filters
+          ? $this->t('No matching tickets')
+          : $this->t('No tickets yet'),
+        '#message' => $has_filters
+          ? $this->t('No tickets match your search. Try different keywords or clear the filters.')
+          : ($add_ticket !== NULL
+            ? $this->t('Use the Add ticket button above to create your first support ticket.')
+            : $this->t('There are no support tickets to display.')),
+        '#variant' => $has_filters ? 'no-results' : 'empty',
+      ];
+    }
+    else {
+      $table_build = parent::render();
+      $table = $table_build['table'] ?? NULL;
+      $pager = $table_build['pager'] ?? NULL;
     }
 
-    // Recalculated results depend on the query-string filters.
-    $build['#cache']['contexts'][] = 'url.query_args:keyword';
-    $build['#cache']['contexts'][] = 'url.query_args:status';
-    $build['#attached']['library'][] = 'support_ticket/ticket';
-
-    return $build;
+    return [
+      '#theme' => 'support_ticket_list',
+      '#attached' => [
+        'library' => ['support_ticket/ticket'],
+      ],
+      '#cache' => [
+        'contexts' => [
+          'url.query_args:keyword',
+          'url.query_args:status',
+        ],
+      ],
+      'add_ticket' => $add_ticket,
+      'filter_form' => $filter_form,
+      'table' => $table,
+      'empty_state' => $empty_state,
+      'pager' => $pager,
+    ];
   }
 
   /**
@@ -169,15 +193,65 @@ final class TicketListBuilder extends EntityListBuilder {
   public function buildRow(EntityInterface $entity): array {
     /** @var \Drupal\support_ticket\Entity\TicketInterface $entity */
     $assigned = $entity->get('assigned_to')->entity;
-    $row['title'] = Link::fromTextAndUrl(
-      $entity->label() ?? $this->t('(no title)'),
-      $entity->toUrl('canonical')
-    );
-    $row['priority'] = $entity->getPriority();
-    $row['status'] = $entity->getStatus();
-    $row['assigned_to'] = $assigned ? $assigned->getDisplayName() : $this->t('Unassigned');
-    $row['changed'] = $this->dateFormatter->format($entity->getChangedTime(), 'short');
+    $row['title'] = [
+      'data' => Link::fromTextAndUrl(
+        $entity->label() ?? $this->t('(no title)'),
+        $entity->toUrl('canonical'),
+      )->toRenderable(),
+    ];
+    $row['priority'] = [
+      'data' => $this->buildBadge(
+        $entity->getPriority(),
+        'priority',
+        $this->statusSlug($entity->getPriority()),
+      ),
+    ];
+    $row['status'] = [
+      'data' => $this->buildBadge(
+        $entity->getStatus(),
+        'status',
+        $this->statusSlug($entity->getStatus()),
+      ),
+    ];
+    $row['assigned_to'] = [
+      'data' => $assigned ? $assigned->getDisplayName() : $this->t('Unassigned'),
+    ];
+    $row['changed'] = [
+      'data' => $this->dateFormatter->format($entity->getChangedTime(), 'short'),
+    ];
     return $row + parent::buildRow($entity);
+  }
+
+  /**
+   * Builds a coloured badge render element for list columns.
+   *
+   * @param string $label
+   *   The visible label.
+   * @param string $kind
+   *   Badge kind: "status" or "priority".
+   * @param string $slug
+   *   CSS-safe modifier class segment.
+   *
+   * @return array<string, mixed>
+   *   A render array.
+   */
+  private function buildBadge(string $label, string $kind, string $slug): array {
+    return [
+      '#type' => 'inline_template',
+      '#template' => '<span class="support-ticket-badge support-ticket-badge--{{ kind }} support-ticket-badge--{{ kind }}-{{ slug }}">{{ label }}</span>',
+      '#context' => [
+        'label' => $label,
+        'kind' => $kind,
+        'slug' => $slug,
+      ],
+    ];
+  }
+
+  /**
+   * Converts a label to a CSS-safe slug.
+   */
+  private function statusSlug(string $value): string {
+    return strtolower(str_replace(' ', '-', $value));
   }
 
 }

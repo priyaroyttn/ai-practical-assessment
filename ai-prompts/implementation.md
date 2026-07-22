@@ -255,5 +255,38 @@ Files: `src/Controller/TicketTransitionApiController.php` (new), `support_ticket
 **What I accepted:** "Verified the jsonapi working fine"
 **What I changed:** "Nothing"
 
+---
 
+**Activity:** implementation
+**Prompt (verbatim or summary):**
+> **Prompt 6.2 — Twig templates + UI states (empty / success / error)**
+```
+Add Twig templates in src/support_ticket/templates and light CSS in src/support_ticket/css for
+the list and detail pages. Make the four UI states explicit and visible: loading is fine to omit
+for server-rendered pages, but show clear EMPTY state (no tickets / no results), SUCCESS
+messages (created/updated/commented via Drupal messenger), and ERROR states (validation errors
+inline; invalid-transition error shown clearly). Attach the CSS via a library in
+support_ticket.libraries.yml. Keep styling minimal but clean.
+
+LOG THIS PROMPT → ai-prompts/implementation.md
+```
+
+**AI response summary:** Added three Twig templates: `support-ticket-list.html.twig` (list page
+layout with filters, table, pager), `support-ticket-detail.html.twig` (detail page with title,
+status/priority badges, meta grid, description, actions, comments), and
+`support-ticket-empty-state.html.twig` (reusable empty / no-results panel). Registered all in
+`hook_theme()`. `TicketListBuilder::render()` now uses the list template and renders an explicit
+empty-state panel (distinct copy for "no tickets yet" vs "no matching tickets") instead of a
+bare table empty cell; status/priority columns use coloured badge markup. `TicketViewBuilder`
+restructured to the detail template with injected `date.formatter`, meta fields, and action
+buttons. Extended `css/support-ticket.css` (still attached via existing `support_ticket/ticket`
+library) with styles for: empty-state panels, success/error/warning Drupal messenger messages
+on ticket routes, inline form validation errors (red borders + error boxes), status/priority
+badges, detail meta grid, and transition-form errors. All forms (`TicketForm`, `TicketStatusForm`,
+`TicketCommentForm`, `TicketListFilterForm`) now carry `support-ticket-form` CSS classes and
+the library for consistent error styling. Success messages unchanged (messenger on
+create/update/comment/transition); invalid transitions show inline on forms and via messenger
+on the dedicated status form.
+**What I accepted:** ""
+**What I changed:** ""
 

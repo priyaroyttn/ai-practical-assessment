@@ -22,6 +22,10 @@ final class TicketCommentForm extends ContentEntityForm {
     /** @var \Drupal\support_ticket\Entity\TicketCommentInterface $comment */
     $comment = $this->entity;
 
+    $form['#attached']['library'][] = 'support_ticket/ticket';
+    $form['#attributes']['class'][] = 'support-ticket-form';
+    $form['#attributes']['class'][] = 'support-ticket-comment-form';
+
     $form['ticket_id']['#access'] = FALSE;
 
     if ($comment->isNew()) {

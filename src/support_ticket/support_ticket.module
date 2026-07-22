@@ -38,7 +38,43 @@ function support_ticket_theme(): array {
         'message' => '',
       ],
     ],
+    'support_ticket_empty_state' => [
+      'variables' => [
+        'title' => '',
+        'message' => '',
+        'variant' => 'empty',
+      ],
+    ],
+    'support_ticket_list' => [
+      'render element' => 'element',
+    ],
+    'support_ticket_detail' => [
+      'render element' => 'element',
+    ],
   ];
+}
+
+/**
+ * Prepares variables for support_ticket_detail templates.
+ */
+function support_ticket_preprocess_support_ticket_detail(array &$variables): void {
+  $element = $variables['element'];
+  $variables['title'] = $element['#title'] ?? '';
+  $variables['status'] = $element['#status'] ?? '';
+  $variables['status_class'] = $element['#status_class'] ?? '';
+  $variables['priority'] = $element['#priority'] ?? '';
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for page title templates.
+ *
+ * The ticket detail template renders its own <h1> with status/priority badges.
+ * Suppress the default page title on the canonical route to avoid duplication.
+ */
+function support_ticket_preprocess_page_title(array &$variables): void {
+  if (\Drupal::routeMatch()->getRouteName() === 'entity.ticket.canonical') {
+    $variables['title'] = '';
+  }
 }
 
 /**

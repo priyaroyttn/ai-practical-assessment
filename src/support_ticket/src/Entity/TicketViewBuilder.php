@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace Drupal\support_ticket\Entity;
 
+use Drupal\Core\Datetime\DateFormatterInterface;
+use Drupal\Core\Entity\EntityDisplayRepositoryInterface;
 use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\EntityRepositoryInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Entity\EntityViewBuilder;
+use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\Core\Session\AccountProxyInterface;
+use Drupal\Core\Theme\Registry;
 use Drupal\Core\Url;
 use Drupal\support_ticket\Service\TicketCommentRenderer;
 use Drupal\support_ticket\StateMachine\TicketStateMachine;
@@ -23,13 +28,14 @@ final class TicketViewBuilder extends EntityViewBuilder {
    */
   public function __construct(
     EntityTypeInterface $entity_type,
-    $entity_repository,
-    $language_manager,
-    $theme_registry,
-    $entity_display_repository,
+    EntityRepositoryInterface $entity_repository,
+    LanguageManagerInterface $language_manager,
+    Registry $theme_registry,
+    EntityDisplayRepositoryInterface $entity_display_repository,
     protected readonly TicketCommentRenderer $commentRenderer,
     protected readonly TicketStateMachine $stateMachine,
     protected readonly AccountProxyInterface $currentUser,
+    protected readonly DateFormatterInterface $dateFormatter,
   ) {
     parent::__construct(
       $entity_type,
@@ -53,6 +59,7 @@ final class TicketViewBuilder extends EntityViewBuilder {
       $container->get('support_ticket.comment_renderer'),
       $container->get('support_ticket.state_machine'),
       $container->get('current_user'),
+      $container->get('date.formatter'),
     );
   }
 
@@ -66,12 +73,41 @@ final class TicketViewBuilder extends EntityViewBuilder {
       return $build;
     }
 
-    $build['#attached']['library'][] = 'support_ticket/ticket';
+    $description = $build['description'] ?? NULL;
+    unset($build['description']);
 
-    $build['ticket_actions'] = [
+    // Fields rendered explicitly in the detail template.
+    foreach (['title', 'priority', 'status', 'assigned_to', 'created_by', 'created', 'changed'] as $field_name) {
+      unset($build[$field_name]);
+    }
+
+    $assigned = $entity->get('assigned_to')->entity;
+    $created_by = $entity->get('created_by')->entity;
+
+    $meta = [
       '#type' => 'container',
-      '#attributes' => ['class' => ['support-ticket-actions']],
-      '#weight' => 50,
+      '#attributes' => ['class' => ['support-ticket-detail__meta']],
+      'assigned' => $this->buildMetaItem(
+        (string) $this->t('Assigned to'),
+        $assigned ? $assigned->getDisplayName() : (string) $this->t('Unassigned'),
+      ),
+      'created_by' => $this->buildMetaItem(
+        (string) $this->t('Created by'),
+        $created_by ? $created_by->getDisplayName() : (string) $this->t('Unknown'),
+      ),
+      'created' => $this->buildMetaItem(
+        (string) $this->t('Created'),
+        $this->dateFormatter->format((int) $entity->get('created')->value, 'short'),
+      ),
+      'updated' => $this->buildMetaItem(
+        (string) $this->t('Updated'),
+        $this->dateFormatter->format($entity->getChangedTime(), 'short'),
+      ),
+    ];
+
+    $actions = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['support-ticket-detail__actions']],
       'edit' => [
         '#type' => 'link',
         '#title' => $this->t('Edit ticket'),
@@ -81,12 +117,10 @@ final class TicketViewBuilder extends EntityViewBuilder {
       ],
     ];
 
-    // Offer a dedicated status-change control only when transitions are allowed
-    // and the current user may perform them.
     $can_transition = $this->currentUser->hasPermission('transition support ticket status')
       || $this->currentUser->hasPermission('administer support tickets');
     if ($can_transition && $this->stateMachine->getAllowedTransitions($entity->getStatus()) !== []) {
-      $build['ticket_actions']['transition'] = [
+      $actions['transition'] = [
         '#type' => 'link',
         '#title' => $this->t('Change status'),
         '#url' => Url::fromRoute('entity.ticket.transition', ['ticket' => $entity->id()]),
@@ -94,10 +128,55 @@ final class TicketViewBuilder extends EntityViewBuilder {
       ];
     }
 
-    $build['comments'] = $this->commentRenderer->build($entity, TRUE);
-    $build['comments']['#weight'] = 100;
+    $comments = $this->commentRenderer->build($entity, TRUE);
 
-    return $build;
+    return [
+      '#theme' => 'support_ticket_detail',
+      '#attached' => [
+        'library' => ['support_ticket/ticket'],
+      ],
+      '#cache' => $build['#cache'] ?? [],
+      '#title' => $entity->getTitle(),
+      '#status' => $entity->getStatus(),
+      '#status_class' => $this->statusSlug($entity->getStatus()),
+      '#priority' => $entity->getPriority(),
+      'description' => $description,
+      'meta' => $meta,
+      'actions' => $actions,
+      'comments' => $comments,
+    ];
+  }
+
+  /**
+   * Builds a labelled metadata row for the detail template.
+   *
+   * @return array<string, mixed>
+   *   A render array.
+   */
+  private function buildMetaItem(string $label, string $value): array {
+    return [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['support-ticket-detail__meta-item']],
+      'label' => [
+        '#type' => 'html_tag',
+        '#tag' => 'span',
+        '#value' => $label,
+        '#attributes' => ['class' => ['support-ticket-detail__meta-label']],
+      ],
+      'value' => [
+        '#type' => 'html_tag',
+        '#tag' => 'span',
+        '#value' => $value,
+        '#attributes' => ['class' => ['support-ticket-detail__meta-value']],
+      ],
+    ];
+  }
+
+  /**
+   * Converts a label to a CSS-safe slug.
+   */
+  private function statusSlug(string $value): string {
+    return strtolower(str_replace(' ', '-', $value));
   }
 
 }

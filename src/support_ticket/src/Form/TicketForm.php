@@ -45,6 +45,10 @@ final class TicketForm extends ContentEntityForm {
     /** @var \Drupal\support_ticket\Entity\TicketInterface $ticket */
     $ticket = $this->entity;
 
+    $form['#attached']['library'][] = 'support_ticket/ticket';
+    $form['#attributes']['class'][] = 'support-ticket-form';
+    $form['#attributes']['class'][] = 'support-ticket-ticket-form';
+
     if ($ticket->isNew()) {
       $form['created_by']['#access'] = FALSE;
       $form['status']['#access'] = FALSE;
@@ -69,7 +73,6 @@ final class TicketForm extends ContentEntityForm {
       }
     }
 
-    $form['#attached']['library'][] = 'support_ticket/ticket';
     $form['ticket_comments'] = $this->commentRenderer->build($ticket, FALSE);
     $form['ticket_comments']['#weight'] = 100;
     $form['ticket_comments']['#tree'] = TRUE;

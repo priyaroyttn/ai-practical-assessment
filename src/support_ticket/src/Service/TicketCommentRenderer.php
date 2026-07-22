@@ -54,6 +54,7 @@ final class TicketCommentRenderer {
       '#type' => 'html_tag',
       '#tag' => 'h2',
       '#value' => $this->t('Comments'),
+      '#attributes' => ['id' => 'support-ticket-comments-heading'],
     ];
 
     if (!$this->canViewComments()) {

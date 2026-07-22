@@ -72,6 +72,10 @@ final class TicketStatusForm extends FormBase {
       return $form;
     }
 
+    $form['#attached']['library'][] = 'support_ticket/ticket';
+    $form['#attributes']['class'][] = 'support-ticket-form';
+    $form['#attributes']['class'][] = 'support-ticket-status-form';
+
     $current = $ticket->getStatus();
     $allowed = $this->stateMachine->getAllowedTransitions($current);
 
