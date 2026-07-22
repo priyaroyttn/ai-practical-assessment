@@ -1,16 +1,42 @@
 # API Contract
 
-HTTP API for the Support Ticket Management System. Includes **JSON:API** (Drupal core) for
-entity CRUD and **custom routes** for guarded status transitions and UI-adjacent list/search.
+HTTP API for the Support Ticket Management System. It combines **JSON:API** (Drupal core) for
+entity CRUD and **one custom REST route** for guarded status transitions.
 
-**Base URL:** `https://{site-host}` (local example: `https://support-ticket.ddev.site`)
+**Base URL:** `http://{site-host}` (local example: `http://127.0.0.1:51415`)
 
-**Authentication:** Session cookie (browser) or appropriate Drupal auth for API clients.
-All endpoints require an authenticated user with the relevant permission unless noted.
+**Authentication:** Session cookie (browser) — the module registers the custom transition route
+with `cookie` auth. All endpoints require an authenticated user with the relevant permission.
 
 **Content types:**
 - JSON:API: `application/vnd.api+json`
-- Custom REST: `application/json`
+- Custom REST route: `application/json`
+
+## Resource types (real, verified)
+
+| Entity | JSON:API resource type | Base path |
+|--------|------------------------|-----------|
+| Ticket | `ticket--ticket` | `/jsonapi/ticket/ticket` |
+| Comment | `ticket_comment--ticket_comment` | `/jsonapi/ticket_comment/ticket_comment` |
+
+> These entities have no bundles, so the JSON:API bundle segment repeats the entity type id.
+> In JSON:API, a resource's `id` is the entity **UUID**; the numeric id is exposed as the
+> attribute `drupal_internal__id` (and `drupal_internal__id` on comments too).
+
+## One-time setup
+
+JSON:API core ships **read-only** by default. This module enables writes on install
+(`support_ticket_install()` / update `support_ticket_update_10002()` set
+`jsonapi.settings:read_only = FALSE`). Access remains fully gated per entity by the module's
+permissions and access-control handlers.
+
+For cookie-authenticated **write** requests (JSON:API POST/PATCH/DELETE and the custom transition
+route) you must send a CSRF token header:
+
+```
+GET /session/token            # returns a token string
+X-CSRF-Token: <token>         # send on every unsafe request
+```
 
 ---
 
@@ -19,8 +45,8 @@ All endpoints require an authenticated user with the relevant permission unless 
 | Property | Value |
 |----------|-------|
 | **Method** | `GET` |
-| **Path (JSON:API)** | `/jsonapi/support_ticket/ticket` |
-| **Path (UI)** | `/support-tickets` |
+| **Path (JSON:API)** | `/jsonapi/ticket/ticket` |
+| **Path (UI)** | `/admin/content/support-tickets` |
 | **Purpose** | Return all tickets the current user may view |
 
 ### Query parameters (JSON:API)
@@ -30,11 +56,7 @@ All endpoints require an authenticated user with the relevant permission unless 
 | `page[offset]` | `0` | Pagination offset |
 | `page[limit]` | `25` | Page size |
 | `sort` | `-changed` | Sort by updatedAt descending |
-| `filter[status]` | `Open` | Filter by status (JSON:API filter plugin) |
-
-### Request JSON
-
-None (GET).
+| `filter[status]` | `Open` | Filter by status |
 
 ### Response JSON (JSON:API — 200)
 
@@ -43,9 +65,10 @@ None (GET).
   "jsonapi": { "version": "1.0" },
   "data": [
     {
-      "type": "support_ticket--ticket",
-      "id": "1",
+      "type": "ticket--ticket",
+      "id": "3f2a9c1e-...-uuid",
       "attributes": {
+        "drupal_internal__id": 1,
         "title": "Login page returns 500",
         "description": "Users cannot log in since yesterday.",
         "priority": "High",
@@ -54,25 +77,19 @@ None (GET).
         "changed": "2026-07-20T10:00:00+00:00"
       },
       "relationships": {
-        "assigned_to": { "data": { "type": "user--user", "id": "2" } },
-        "created_by": { "data": { "type": "user--user", "id": "1" } }
+        "assigned_to": { "data": { "type": "user--user", "id": "<user-uuid>" } },
+        "created_by": { "data": { "type": "user--user", "id": "<user-uuid>" } }
       }
     }
   ],
-  "links": { "self": "/jsonapi/support_ticket/ticket" }
+  "links": { "self": { "href": "http://127.0.0.1:51415/jsonapi/ticket/ticket" } }
 }
 ```
 
-### Validation rules
+### Validation / errors
 
-- Caller must have `view support tickets` permission.
-
-### Error responses
-
-| Status | When |
-|--------|------|
-| `401` | Not authenticated |
-| `403` | Authenticated but forbidden |
+- Requires `view support tickets`.
+- `401` not authenticated · `403` forbidden.
 
 ---
 
@@ -81,22 +98,19 @@ None (GET).
 | Property | Value |
 |----------|-------|
 | **Method** | `GET` |
-| **Path (JSON:API)** | `/jsonapi/support_ticket/ticket/{uuid}` |
-| **Path (UI)** | `/support-ticket/{ticket}` |
+| **Path (JSON:API)** | `/jsonapi/ticket/ticket/{uuid}` |
+| **Path (UI)** | `/support-ticket/{id}` |
 | **Purpose** | Return one ticket with all fields |
-
-### Request JSON
-
-None (GET).
 
 ### Response JSON (JSON:API — 200)
 
 ```json
 {
   "data": {
-    "type": "support_ticket--ticket",
-    "id": "1",
+    "type": "ticket--ticket",
+    "id": "3f2a9c1e-...-uuid",
     "attributes": {
+      "drupal_internal__id": 1,
       "title": "Login page returns 500",
       "description": "Users cannot log in since yesterday.",
       "priority": "High",
@@ -105,28 +119,21 @@ None (GET).
       "changed": "2026-07-21T08:30:00+00:00"
     },
     "relationships": {
-      "assigned_to": { "data": { "type": "user--user", "id": "2" } },
-      "created_by": { "data": { "type": "user--user", "id": "1" } }
+      "assigned_to": { "data": { "type": "user--user", "id": "<user-uuid>" } },
+      "created_by": { "data": { "type": "user--user", "id": "<user-uuid>" } }
     }
   }
 }
 ```
 
-Include related comments via:
+Fetch the ticket's comments via:
 
-`GET /jsonapi/support_ticket/ticket_comment?filter[ticket_id]={uuid}`
+`GET /jsonapi/ticket_comment/ticket_comment?filter[ticket_id.id]={ticket-uuid}&sort=-created`
 
-### Validation rules
+### Validation / errors
 
-- Ticket must exist.
-- Caller must have `view support tickets`.
-
-### Error responses
-
-| Status | When |
-|--------|------|
-| `404` | Ticket UUID/ID not found |
-| `403` | Access denied |
+- Requires `view support tickets`.
+- `404` not found · `403` access denied.
 
 ---
 
@@ -135,65 +142,43 @@ Include related comments via:
 | Property | Value |
 |----------|-------|
 | **Method** | `POST` |
-| **Path (JSON:API)** | `/jsonapi/support_ticket/ticket` |
-| **Path (UI)** | `POST /support-ticket/add` (form) |
-| **Purpose** | Create a new ticket with status `Open` |
+| **Path (JSON:API)** | `/jsonapi/ticket/ticket` |
+| **Path (UI)** | `/admin/content/support-tickets/add` (form) |
+| **Purpose** | Create a new ticket (server forces status `Open`) |
 
 ### Request JSON (JSON:API)
 
 ```json
 {
   "data": {
-    "type": "support_ticket--ticket",
+    "type": "ticket--ticket",
     "attributes": {
       "title": "Payment gateway timeout",
       "description": "Checkout fails after 30 seconds on production.",
       "priority": "Critical"
     },
     "relationships": {
-      "assigned_to": { "data": { "type": "user--user", "id": "2" } }
+      "assigned_to": { "data": { "type": "user--user", "id": "<user-uuid>" } }
     }
   }
 }
 ```
 
-Note: `status` is omitted; server sets `Open`. `created_by` set from current user.
+`status` defaults to `Open`; `created_by` is set from the current user.
 
 ### Response JSON (201)
 
-```json
-{
-  "data": {
-    "type": "support_ticket--ticket",
-    "id": "7",
-    "attributes": {
-      "title": "Payment gateway timeout",
-      "description": "Checkout fails after 30 seconds on production.",
-      "priority": "Critical",
-      "status": "Open",
-      "created": "2026-07-21T09:00:00+00:00",
-      "changed": "2026-07-21T09:00:00+00:00"
-    }
-  }
-}
-```
+The created `ticket--ticket` resource (same shape as detail).
 
 ### Validation rules
 
 | Rule | Error if violated |
 |------|-------------------|
-| `title` non-empty | Field error |
-| `description` non-empty | Field error |
-| `priority` ∈ {Low, Medium, High, Critical} | Field error |
-| `assigned_to` references existing user or omitted | Field error |
-| Permission `create support tickets` | 403 |
-
-### Error responses
-
-| Status | Body (example) |
-|--------|----------------|
-| `400` | JSON:API `errors` array with `source.pointer` per field |
-| `403` | `{"errors":[{"title":"Forbidden"}]}` |
+| `title` non-empty | `422` field error |
+| `description` non-empty | `422` field error |
+| `priority` ∈ {Low, Medium, High, Critical} | `422` field error |
+| `assigned_to` references an existing user or omitted | `422` field error |
+| Permission `create support tickets` | `403` |
 
 ---
 
@@ -202,70 +187,46 @@ Note: `status` is omitted; server sets `Open`. `created_by` set from current use
 | Property | Value |
 |----------|-------|
 | **Method** | `PATCH` |
-| **Path (JSON:API)** | `/jsonapi/support_ticket/ticket/{uuid}` |
-| **Path (UI)** | `POST /support-ticket/{ticket}/edit` (form) |
+| **Path (JSON:API)** | `/jsonapi/ticket/ticket/{uuid}` |
+| **Path (UI)** | `/support-ticket/{id}/edit` (form) |
 | **Purpose** | Update title, description, priority, assignedTo |
+
+Prefer the transition endpoint (section 5) for `status`. A status change sent via PATCH is
+still validated by the state-machine constraint and rejected (`422`) if the move is not allowed.
 
 ### Request JSON
 
 ```json
 {
   "data": {
-    "type": "support_ticket--ticket",
-    "id": "1",
-    "attributes": {
-      "title": "Login page returns 500 — updated",
-      "priority": "Medium"
-    },
-    "relationships": {
-      "assigned_to": { "data": { "type": "user--user", "id": "3" } }
-    }
+    "type": "ticket--ticket",
+    "id": "3f2a9c1e-...-uuid",
+    "attributes": { "title": "Login page returns 500 — updated", "priority": "Medium" }
   }
 }
 ```
 
-**Do not** change `status` via this endpoint — use transition endpoint (section 5).
+### Errors
 
-### Response JSON (200)
-
-Updated ticket resource (same shape as detail).
-
-### Validation rules
-
-| Rule | Error if violated |
-|------|-------------------|
-| Same field rules as create | 400 field errors |
-| `assigned_to` must be valid user or null | 400 |
-| `status` change in PATCH rejected or ignored | 422 if status change attempted |
-| Permission `edit support tickets` | 403 |
-
-### Error responses
-
-| Status | When |
-|--------|------|
-| `400` | Validation failure |
-| `404` | Ticket not found |
-| `403` | Forbidden |
+- `422` validation failure · `404` not found · `403` forbidden (`edit support tickets`).
 
 ---
 
-## 5. Transition status
+## 5. Transition status (custom route)
 
 | Property | Value |
 |----------|-------|
 | **Method** | `POST` |
 | **Path** | `/api/support-ticket/{ticket}/transition` |
-| **Path (UI)** | `POST /support-ticket/{ticket}/transition` (form) |
-| **Purpose** | Move ticket to the next allowed status via state machine |
+| **Auth** | Cookie + `X-CSRF-Token` header |
+| **Purpose** | Move a ticket to a new status through `TicketStateMachine` |
 
-`{ticket}` is the numeric ticket ID (or UUID — pick one, document in routing; ID shown here).
+`{ticket}` is the **numeric ticket ID**.
 
 ### Request JSON
 
 ```json
-{
-  "to": "In Progress"
-}
+{ "to": "In Progress" }
 ```
 
 ### Response JSON (200)
@@ -275,8 +236,9 @@ Updated ticket resource (same shape as detail).
   "ticket": {
     "id": 1,
     "title": "Login page returns 500",
-    "status": "In Progress",
+    "description": "Users cannot log in since yesterday.",
     "priority": "High",
+    "status": "In Progress",
     "assignedTo": 2,
     "createdBy": 1,
     "createdAt": "2026-07-20T10:00:00+00:00",
@@ -285,23 +247,41 @@ Updated ticket resource (same shape as detail).
 }
 ```
 
+### Allowed transitions (state machine)
+
+```
+Open        -> In Progress | Cancelled
+In Progress -> Resolved | Cancelled
+Resolved    -> Closed
+Closed      -> (none)
+Cancelled   -> (none)
+```
+
 ### Validation rules
 
-| Rule | Error if violated |
-|------|-------------------|
-| `to` is a valid status string | 400 |
-| Transition allowed by state machine (`from` → `to`) | 422 |
-| Ticket exists | 404 |
-| Permission `transition support ticket status` | 403 |
+| Rule | Result if violated |
+|------|--------------------|
+| Body is a JSON object | `400 {"error": "Request body must be a JSON object."}` |
+| `to` present, non-empty string | `400 {"error": "Missing or invalid \"to\" status."}` |
+| `to` is a known status value | `400 {"error": "Unknown status \"...\"."}` |
+| Transition allowed by state machine | `422 {"error": "Cannot transition from Open to Closed."}` |
+| Ticket exists | `404` (route param upcasting) |
+| Permission `transition support ticket status` (or `administer support tickets`) | `403` |
+| Valid CSRF token header (cookie auth) | `403` |
 
-### Error responses
+A same-status request (`to` equals the current status) is a no-op and returns `200` unchanged.
 
-| Status | Body (example) |
-|--------|----------------|
-| `422` | `{"error": "Cannot transition from Open to Closed"}` |
-| `400` | `{"error": "Missing or invalid \"to\" status"}` |
-| `404` | `{"error": "Ticket not found"}` |
-| `403` | `{"error": "Access denied"}` |
+### Example (curl)
+
+```bash
+TOKEN=$(curl -s --cookie cookies.txt http://127.0.0.1:51415/session/token)
+curl -s -X POST \
+  --cookie cookies.txt \
+  -H "Content-Type: application/json" \
+  -H "X-CSRF-Token: $TOKEN" \
+  -d '{"to":"In Progress"}' \
+  http://127.0.0.1:51415/api/support-ticket/1/transition
+```
 
 ---
 
@@ -310,8 +290,8 @@ Updated ticket resource (same shape as detail).
 | Property | Value |
 |----------|-------|
 | **Method** | `POST` |
-| **Path (JSON:API)** | `/jsonapi/support_ticket/ticket_comment` |
-| **Path (UI)** | `POST /support-ticket/{ticket}/comment` (form) |
+| **Path (JSON:API)** | `/jsonapi/ticket_comment/ticket_comment` |
+| **Path (UI)** | Add-comment form embedded on `/support-ticket/{id}` |
 | **Purpose** | Add a comment to a ticket |
 
 ### Request JSON (JSON:API)
@@ -319,53 +299,28 @@ Updated ticket resource (same shape as detail).
 ```json
 {
   "data": {
-    "type": "support_ticket--ticket_comment",
-    "attributes": {
-      "message": "Reproduced on staging. Escalating to infra."
-    },
+    "type": "ticket_comment--ticket_comment",
+    "attributes": { "message": "Reproduced on staging. Escalating to infra." },
     "relationships": {
-      "ticket_id": { "data": { "type": "support_ticket--ticket", "id": "1" } }
+      "ticket_id": { "data": { "type": "ticket--ticket", "id": "<ticket-uuid>" } }
     }
   }
 }
 ```
 
-`created_by` set from current user server-side.
+`created_by` is set from the current user server-side.
 
 ### Response JSON (201)
 
-```json
-{
-  "data": {
-    "type": "support_ticket--ticket_comment",
-    "id": "12",
-    "attributes": {
-      "message": "Reproduced on staging. Escalating to infra.",
-      "created": "2026-07-21T09:20:00+00:00"
-    },
-    "relationships": {
-      "ticket_id": { "data": { "type": "support_ticket--ticket", "id": "1" } },
-      "created_by": { "data": { "type": "user--user", "id": "2" } }
-    }
-  }
-}
-```
+The created `ticket_comment--ticket_comment` resource.
 
 ### Validation rules
 
 | Rule | Error if violated |
 |------|-------------------|
-| `message` non-empty | 400 |
-| `ticket_id` references existing ticket | 404 |
-| Permission `add support ticket comments` | 403 |
-
-### Error responses
-
-| Status | When |
-|--------|------|
-| `400` | Empty message |
-| `404` | Ticket not found |
-| `403` | Forbidden |
+| `message` non-empty | `422` |
+| `ticket_id` references an existing ticket | `422` |
+| Permission `add support ticket comments` | `403` |
 
 ---
 
@@ -374,69 +329,49 @@ Updated ticket resource (same shape as detail).
 | Property | Value |
 |----------|-------|
 | **Method** | `GET` |
-| **Path (UI)** | `/support-tickets?keyword={q}&status={status}` |
-| **Path (JSON:API)** | `/jsonapi/support_ticket/ticket` with filters (see below) |
+| **Path (UI)** | `/admin/content/support-tickets?keyword={q}&status={status}` |
+| **Path (JSON:API)** | `/jsonapi/ticket/ticket` with filters (below) |
 | **Purpose** | Find tickets by keyword and/or status |
 
-### Query parameters (UI route)
+### UI route parameters
 
 | Param | Required | Example | Purpose |
 |-------|----------|---------|---------|
 | `keyword` | no | `login` | Match title or description (CONTAINS) |
 | `status` | no | `Open` | Exact status match; omit for all |
 
-### Query parameters (JSON:API alternative)
+### JSON:API equivalent
 
 ```
-GET /jsonapi/support_ticket/ticket
-  ?filter[or-group][group][conjunction]=OR
-  &filter[title][condition][path]=title
-  &filter[title][condition][operator]=CONTAINS
-  &filter[title][condition][value]=login
-  &filter[status-filter][condition][path]=status
-  &filter[status-filter][condition][value]=Open
+GET /jsonapi/ticket/ticket
+  ?filter[kw][group][conjunction]=OR
+  &filter[t][condition][path]=title&filter[t][condition][operator]=CONTAINS&filter[t][condition][value]=login&filter[t][condition][memberOf]=kw
+  &filter[d][condition][path]=description&filter[d][condition][operator]=CONTAINS&filter[d][condition][value]=login&filter[d][condition][memberOf]=kw
+  &filter[status]=Open
 ```
 
-(Exact filter syntax depends on JSON:API Extras / core filter implementation.)
-
-### Request JSON
-
-None (GET).
-
-### Response JSON (200)
-
-Same collection shape as **List tickets**. Empty `data: []` when no matches (not an error).
-
-### Validation rules
-
-| Rule | Error if violated |
-|------|-------------------|
-| `status` if provided must be valid enum value | 400 |
-| Permission `view support tickets` | 403 |
-
-### Error responses
-
-| Status | When |
-|--------|------|
-| `400` | Invalid status filter value |
-| `403` | Forbidden |
+Empty `data: []` when nothing matches (not an error).
 
 ---
 
-## Common error envelope (JSON:API)
+## Common error envelopes
+
+**JSON:API** (sections 1–4, 6):
 
 ```json
 {
   "errors": [
     {
-      "status": "400",
+      "status": "422",
       "title": "Unprocessable Entity",
-      "detail": "Title field is required.",
+      "detail": "title: This value should not be null.",
       "source": { "pointer": "/data/attributes/title" }
     }
   ]
 }
 ```
+
+**Custom transition route** (section 5): `{ "error": "<human-readable message>" }`.
 
 ---
 
@@ -447,13 +382,13 @@ Same collection shape as **List tickets**. Empty `data: []` when no matches (not
 | List / detail / search | `view support tickets` |
 | Create | `create support tickets` |
 | Update | `edit support tickets` |
-| Transition | `transition support ticket status` |
+| Transition | `transition support ticket status` (or `administer support tickets`) |
 | Add comment | `add support ticket comments` |
 
 ---
 
 ## Versioning notes
 
-- JSON:API field names in responses use the machine names defined on the entity (`assigned_to`
-  vs `assignedTo` may differ — align implementation with this contract and update if needed).
-- Custom transition endpoint is versioned implicitly with the module; no `/v1` prefix in v1.
+- JSON:API response field names use the entity machine names (`assigned_to`, `created_by`,
+  `ticket_id`). The custom transition route uses camelCase (`assignedTo`, `createdBy`).
+- The custom transition route is versioned implicitly with the module; no `/v1` prefix in v1.

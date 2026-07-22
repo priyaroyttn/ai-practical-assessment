@@ -214,5 +214,46 @@ where should I check the search functionality and on page /admin/content/support
 /admin/content/support-tickets 
 please fix this properly."
 
+---
+
+**Activity:** implementation
+**Prompt (verbatim or summary):**
+> **Prompt 6.1 — clean Backend API (JSON:API + custom transition route)**
+```
+Expose a clean Backend API. Enable JSON:API for the Ticket and TicketComment entities (document
+the endpoints in api-contract.md), and add ONE custom REST-style route
+POST /api/support-ticket/{ticket}/transition that accepts {"to": "<status>"}, runs it through
+TicketStateMachine, returns 200 with the updated ticket on success and 422 with a clear error
+on an invalid transition. Add request validation and error handling. Update api-contract.md to
+match the real endpoints.
+
+LOG THIS PROMPT → ai-prompts/implementation.md
+```
+
+**AI response summary:** Exposed both entities over **JSON:API** (core module, already a
+dependency). Verified the real resource types on the running site: `ticket--ticket`
+(`/jsonapi/ticket/ticket`) and `ticket_comment--ticket_comment`
+(`/jsonapi/ticket_comment/ticket_comment`). JSON:API ships read-only by default, so the module
+now enables writes: `support_ticket_install()` and a new update hook
+`support_ticket_update_10002()` set `jsonapi.settings:read_only = FALSE` (per-entity access is
+still enforced by the module's permissions and access-control handlers). Added ONE custom
+REST-style route `support_ticket.api.transition` at `POST /api/support-ticket/{ticket}/transition`
+(cookie auth + `_csrf_request_header_token`, permission `transition support ticket status` OR
+`administer support tickets`, entity param upcasting, `no_cache`). New thin controller
+`Drupal\support_ticket\Controller\TicketTransitionApiController` (final, DI of
+`support_ticket.state_machine` + logger) validates the request: non-JSON body → 400, missing/empty
+`to` → 400, unknown status value → 400; delegates the workflow decision to
+`TicketStateMachine::assertTransition()` (invalid move → **422** with the state-machine message);
+same-status is a 200 no-op; on a valid move it saves and returns **200** with the normalised
+ticket (`id`, `title`, `description`, `priority`, `status`, `assignedTo`, `createdBy`,
+`createdAt`, `updatedAt`). Save failures are logged and return 500. Fully rewrote `api-contract.md`
+to match reality: corrected resource-type names/paths (were `support_ticket--ticket`), documented
+UUID-vs-`drupal_internal__id`, the read-only-write setup, the `/session/token` + `X-CSRF-Token`
+flow, a working curl example, the allowed-transition table, and per-endpoint validation/errors.
+Files: `src/Controller/TicketTransitionApiController.php` (new), `support_ticket.routing.yml`,
+`support_ticket.install`, `api-contract.md`.
+**What I accepted:** "Verified the jsonapi working fine"
+**What I changed:** "Nothing"
+
 
 

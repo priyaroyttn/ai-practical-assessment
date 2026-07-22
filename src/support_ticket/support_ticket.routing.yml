@@ -9,3 +9,18 @@ entity.ticket.transition:
     parameters:
       ticket:
         type: 'entity:ticket'
+
+support_ticket.api.transition:
+  path: '/api/support-ticket/{ticket}/transition'
+  defaults:
+    _controller: 'Drupal\support_ticket\Controller\TicketTransitionApiController::transition'
+  methods: [POST]
+  requirements:
+    _permission: 'transition support ticket status+administer support tickets'
+    _csrf_request_header_token: 'TRUE'
+  options:
+    parameters:
+      ticket:
+        type: 'entity:ticket'
+    _auth: ['cookie']
+    no_cache: 'TRUE'
