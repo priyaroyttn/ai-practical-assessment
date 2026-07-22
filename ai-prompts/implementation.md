@@ -114,3 +114,24 @@ LOG THIS PROMPT → ai-prompts/implementation.md
 **What I accepted:** "ticket comment add form and permission"
 **What I changed:** "comment form was not visible, added error on chat to fix"
 
+---
+
+**Activity:** implementation
+**Prompt (verbatim or summary):**
+> **Prompt 4.1 — state machine service**
+```
+Create src/support_ticket/src/StateMachine/TicketStateMachine.php as an injectable service
+(registered in support_ticket.services.yml). It defines the allowed transitions EXACTLY:
+Open->In Progress; In Progress->Resolved; Resolved->Closed; Open->Cancelled;
+In Progress->Cancelled. Provide getAllowedTransitions(), isValidTransition(),
+assertTransition() (throws a clear exception on invalid). Enforce it at the BACKEND: reject any
+status change that isn't allowed, with a human-readable message naming the from/to states.
+Initial creation (no prior status -> Open) is allowed. Enforced regardless of form or API.
+
+LOG THIS PROMPT → ai-prompts/implementation.md
+```
+
+**AI response summary:** Verified/finalised the `TicketStateMachine` service (registered as `support_ticket.state_machine`) with the exact allowed transitions and the three required methods (`getAllowedTransitions`, `isValidTransition`, `assertTransition`). `InvalidTicketTransitionException` produces the human-readable "Cannot transition from X to Y." message. Backend enforcement is dual-layer and channel-agnostic: `support_ticket_entity_presave()` throws `EntityStorageException` for any save (including programmatic/API), and the `TicketStatusTransition` entity constraint surfaces friendly field-level errors on the edit form and JSON:API writes. New-ticket creation (defaults to Open) is always allowed. Removed dead `getBulkTargetStatuses()` method (bulk ops were dropped) and expanded the class docblock to document the design. Unit tests in `TicketStateMachineTest` cover all valid and invalid transitions.
+**What I accepted:** "all changes"
+**What I changed:** "Nothing"
+
