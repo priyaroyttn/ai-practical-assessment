@@ -9,9 +9,12 @@ use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityListBuilder;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Form\FormBuilderInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\Url;
+use Drupal\support_ticket\Form\TicketListFilterForm;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -27,6 +30,8 @@ final class TicketListBuilder extends EntityListBuilder {
     EntityStorageInterface $storage,
     protected readonly DateFormatterInterface $dateFormatter,
     protected readonly AccountProxyInterface $currentUser,
+    protected readonly RequestStack $requestStack,
+    protected readonly FormBuilderInterface $formBuilder,
   ) {
     parent::__construct($entity_type, $storage);
   }
@@ -40,6 +45,8 @@ final class TicketListBuilder extends EntityListBuilder {
       $container->get('entity_type.manager')->getStorage($entity_type->id()),
       $container->get('date.formatter'),
       $container->get('current_user'),
+      $container->get('request_stack'),
+      $container->get('form_builder'),
     );
   }
 
@@ -62,15 +69,86 @@ final class TicketListBuilder extends EntityListBuilder {
       ];
     }
 
+    $build['filter_form'] = $this->formBuilder->getForm(TicketListFilterForm::class);
+    $build['filter_form']['#weight'] = -10;
+
     $build += parent::render();
 
     if (empty($this->getEntityIds())) {
-      $build['table']['#empty'] = isset($build['add_ticket'])
-        ? $this->t('No tickets yet. Use the Add ticket button above to create one.')
-        : $this->t('No tickets yet.');
+      $build['table']['#empty'] = $this->hasActiveFilters()
+        ? $this->t('No tickets match your search. Try different keywords or clear the filters.')
+        : (isset($build['add_ticket'])
+          ? $this->t('No tickets yet. Use the Add ticket button above to create one.')
+          : $this->t('No tickets yet.'));
     }
 
+    // Recalculated results depend on the query-string filters.
+    $build['#cache']['contexts'][] = 'url.query_args:keyword';
+    $build['#cache']['contexts'][] = 'url.query_args:status';
+    $build['#attached']['library'][] = 'support_ticket/ticket';
+
     return $build;
+  }
+
+  /**
+   * {@inheritdoc}
+   *
+   * Applies keyword and status filters from the request query string using the
+   * entity query API (parameterised; no raw SQL).
+   */
+  protected function getEntityIds(): array {
+    $query = $this->getStorage()->getQuery()
+      ->accessCheck(TRUE)
+      ->sort('changed', 'DESC');
+
+    [$keyword, $status] = $this->getActiveFilters();
+
+    if ($keyword !== '') {
+      $keyword_group = $query->orConditionGroup()
+        ->condition('title', $keyword, 'CONTAINS')
+        ->condition('description', $keyword, 'CONTAINS');
+      $query->condition($keyword_group);
+    }
+
+    if ($status !== '') {
+      $query->condition('status', $status);
+    }
+
+    if ($this->limit) {
+      $query->pager($this->limit);
+    }
+
+    return $query->execute();
+  }
+
+  /**
+   * Returns the sanitised active filters as [keyword, status].
+   *
+   * @return array{0: string, 1: string}
+   */
+  private function getActiveFilters(): array {
+    $request = $this->requestStack->getCurrentRequest();
+    if ($request === NULL) {
+      return ['', ''];
+    }
+
+    $keyword = trim((string) $request->query->get('keyword', ''));
+
+    $status = (string) $request->query->get('status', '');
+    // Only honour a status that is a valid allowed value.
+    if ($status !== '' && !array_key_exists($status, Ticket::statusAllowedValues())) {
+      $status = '';
+    }
+
+    return [$keyword, $status];
+  }
+
+  /**
+   * Whether any valid filter is currently active.
+   */
+  private function hasActiveFilters(): bool {
+    [$keyword, $status] = $this->getActiveFilters();
+    return $keyword !== '' || $status !== '';
   }
 
   /**

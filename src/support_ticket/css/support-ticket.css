@@ -40,6 +40,27 @@
   margin: 1rem 0;
 }
 
+.support-ticket-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  margin: 1rem 0 1.5rem;
+  padding: 1rem;
+  background: #f3f4f6;
+  border-radius: 4px;
+}
+
+.support-ticket-filters .form-item {
+  margin: 0;
+}
+
+.support-ticket-filters .form-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+}
+
 .support-ticket-comments-message {
   margin: 1rem 0;
   padding: 0.75rem 1rem;
