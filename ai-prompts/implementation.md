@@ -287,6 +287,40 @@ badges, detail meta grid, and transition-form errors. All forms (`TicketForm`, `
 the library for consistent error styling. Success messages unchanged (messenger on
 create/update/comment/transition); invalid transitions show inline on forms and via messenger
 on the dedicated status form.
-**What I accepted:** ""
-**What I changed:** ""
+**What I accepted:** "all templates with minimal css changes"
+**What I changed:** "incorrect service was added in the ticket view page, corrected that."
+
+---
+
+**Activity:** implementation
+**Prompt (verbatim or summary):**
+> **Prompt 7.1 — seed data + database docs**
+```
+1. In support_ticket.install hook_install(), seed: 3-4 Drupal users (name, email, assigned a
+   role) to act as the seeded "User" entities, plus 5-6 sample Tickets across different
+   statuses/priorities with a couple of Comments each. Make seeding idempotent-ish (guard so it
+   doesn't duplicate on re-install). Reference these seeded users in createdBy/assignedTo.
+2. Write database/setup-notes.md: the DB choice (Drupal's DB layer, MySQL/MariaDB), how the
+   entity schema is auto-created on module enable (this is our "migration"), how the seed runs
+   on install, an env note (DB creds live in settings.local.php, never committed), and exact
+   local run steps.
+3. Fill database/schema-or-migrations/README.md (explain entity-driven schema; how to optionally
+   export a SQL dump for reference) and database/seed-data/README.md (what the seed creates).
+
+LOG THIS PROMPT → ai-prompts/implementation.md
+```
+
+**AI response summary:** Added `Drupal\support_ticket\Install\SupportTicketSeedData` with
+`seedIfNeeded()` called from `hook_install()` and update `support_ticket_update_10003()` for
+sites that enabled the module earlier. Seeds 4 users (`agent.alice`, `agent.bob`, `lead.carol`,
+`reporter.dave`) with `support_agent` role and dev password `ChangeMe123!`; 6 tickets (titles
+prefixed `SEED:`) spanning Open/In Progress/Resolved/Closed/Cancelled and multiple priorities;
+8 comments on 5 tickets with `created_by`/`assigned_to` referencing seeded users. Idempotency:
+`support_ticket.seed_complete` state flag, skip if `SEED:` tickets exist, skip existing usernames;
+state cleared on `hook_uninstall()`. Filled `database/setup-notes.md` (MySQL via Drupal DB layer,
+entity schema on enable, seed timing, settings.local.php, local/Docker run steps),
+`database/schema-or-migrations/README.md` (entity-driven migrations, update hooks, optional SQL
+dump), and `database/seed-data/README.md` (full seed inventory and reset notes).
+**What I accepted:** "new tickets and users added"
+**What I changed:** "Nothing"
 

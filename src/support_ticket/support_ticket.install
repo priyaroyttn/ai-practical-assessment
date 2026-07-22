@@ -8,6 +8,7 @@
 declare(strict_types=1);
 
 use Drupal\Core\Database\Database;
+use Drupal\support_ticket\Install\SupportTicketSeedData;
 
 /**
  * Implements hook_install().
@@ -20,13 +21,15 @@ function support_ticket_install(): void {
     ->getEditable('jsonapi.settings')
     ->set('read_only', FALSE)
     ->save();
+
+  SupportTicketSeedData::seedIfNeeded();
 }
 
 /**
  * Implements hook_uninstall().
  */
 function support_ticket_uninstall(): void {
-  // Entity tables are removed automatically when custom entities are uninstalled.
+  SupportTicketSeedData::clearSeedState();
 }
 
 /**
@@ -61,4 +64,12 @@ function support_ticket_update_10002(): string {
     ->save();
 
   return 'Enabled JSON:API write operations (read_only = FALSE).';
+}
+
+/**
+ * Seeds demo users, tickets, and comments on sites that enabled the module earlier.
+ */
+function support_ticket_update_10003(): string {
+  SupportTicketSeedData::seedIfNeeded();
+  return 'Sample users, tickets, and comments seeded (if not already present).';
 }
