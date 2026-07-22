@@ -1,0 +1,37 @@
+{#
+/**
+ * @file
+ * Ticket collection (list) page layout.
+ *
+ * Available variables:
+ * - element: The render element containing child components.
+ */
+#}
+<div class="support-ticket-page support-ticket-list">
+  <header class="support-ticket-list__header">
+    {% if element.add_ticket %}
+      <div class="support-ticket-list__actions">
+        {{ element.add_ticket }}
+      </div>
+    {% endif %}
+  </header>
+
+  {% if element.filter_form %}
+    <div class="support-ticket-list__filters">
+      {{ element.filter_form }}
+    </div>
+  {% endif %}
+
+  {% if element.empty_state %}
+    {{ element.empty_state }}
+  {% elseif element.table %}
+    <div class="support-ticket-list__table">
+      {{ element.table }}
+    </div>
+    {% if element.pager %}
+      <div class="support-ticket-list__pager">
+        {{ element.pager }}
+      </div>
+    {% endif %}
+  {% endif %}
+</div>

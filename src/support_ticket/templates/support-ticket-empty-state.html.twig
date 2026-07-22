@@ -1,0 +1,16 @@
+{#
+/**
+ * @file
+ * Empty-state panel for ticket list and comment sections.
+ *
+ * Available variables:
+ * - title: Short heading (e.g. "No tickets yet").
+ * - message: Longer guidance text.
+ * - variant: Machine name for styling: "empty" or "no-results".
+ */
+#}
+<div class="support-ticket-empty support-ticket-empty--{{ variant|clean_class }}" role="status">
+  <div class="support-ticket-empty__icon" aria-hidden="true"></div>
+  <h2 class="support-ticket-empty__title">{{ title }}</h2>
+  <p class="support-ticket-empty__message">{{ message }}</p>
+</div>

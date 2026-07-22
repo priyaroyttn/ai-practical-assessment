@@ -1,0 +1,55 @@
+{#
+/**
+ * @file
+ * Ticket detail (canonical) page layout.
+ *
+ * Available variables:
+ * - element: The render element containing child components.
+ * - title: Ticket title string.
+ * - status: Current status label.
+ * - status_class: CSS-safe status slug.
+ * - priority: Priority label.
+ */
+#}
+<article class="support-ticket-page support-ticket-detail">
+  <header class="support-ticket-detail__header">
+    <h1 class="support-ticket-detail__title">{{ title }}</h1>
+    <div class="support-ticket-detail__badges">
+      <span class="support-ticket-badge support-ticket-badge--status support-ticket-badge--status-{{ status_class }}">
+        {{ status }}
+      </span>
+      <span class="support-ticket-badge support-ticket-badge--priority support-ticket-badge--priority-{{ priority|clean_class }}">
+        {{ priority }}
+      </span>
+    </div>
+  </header>
+
+  {% if element.meta %}
+    <div class="support-ticket-detail__meta">
+      {{ element.meta }}
+    </div>
+  {% endif %}
+
+  {% if element.description %}
+    <section class="support-ticket-detail__description" aria-labelledby="support-ticket-description-heading">
+      <h2 id="support-ticket-description-heading" class="support-ticket-detail__section-title">
+        {{ 'Description'|t }}
+      </h2>
+      <div class="support-ticket-detail__description-body">
+        {{ element.description }}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if element.actions %}
+    <div class="support-ticket-detail__actions">
+      {{ element.actions }}
+    </div>
+  {% endif %}
+
+  {% if element.comments %}
+    <section class="support-ticket-detail__comments" aria-labelledby="support-ticket-comments-heading">
+      {{ element.comments }}
+    </section>
+  {% endif %}
+</article>
