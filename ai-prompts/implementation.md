@@ -155,3 +155,22 @@ LOG THIS PROMPT → ai-prompts/implementation.md
 **What I accepted:** "no new code needed"
 **What I changed:** "Nothing"
 
+---
+
+**Activity:** implementation
+**Prompt (verbatim or summary):**
+> **Prompt 5.2 — dedicated status-transition path**
+```
+Add a dedicated status-transition path: a TicketStatusForm (or controller action) that shows
+only the currently-allowed next statuses (from TicketStateMachine::getAllowedTransitions) and,
+on submit, calls the state machine to validate and persist. On an invalid transition (e.g.
+forced via API/direct), return a clear error and do not save. Add the route + a control on the
+ticket detail page.
+
+LOG THIS PROMPT → ai-prompts/implementation.md
+```
+
+**AI response summary:** Added `TicketStatusForm` (`Drupal\support_ticket\Form\TicketStatusForm`), a dedicated `FormBase` that offers ONLY the currently-allowed next statuses from `TicketStateMachine::getAllowedTransitions()`. It validates the chosen transition with `isValidTransition()` and, on submit, re-asserts via `assertTransition()` as a final backend guard before saving; invalid/forced transitions are caught (`InvalidTicketTransitionException`/`EntityStorageException`), logged, shown as a clear error, and NOT persisted. Terminal statuses (Closed/Cancelled) show a "cannot be changed further" message with no submit. Created `support_ticket.routing.yml` with route `entity.ticket.transition` at `/support-ticket/{ticket}/transition` (entity param upcasting; access = `transition support ticket status` OR `administer support tickets`). Added a "Change status" control button to the ticket detail page (`TicketViewBuilder`), shown only when transitions are available and the user is permitted. Success shows "Status updated to X." The existing edit-form status field remains as a secondary guarded path (also validated by the transition constraint).
+**What I accepted:** "changes are fine and accepted"
+**What I changed:** "Nothing"
+

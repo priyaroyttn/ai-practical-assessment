@@ -7,7 +7,10 @@ namespace Drupal\support_ticket\Entity;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Entity\EntityViewBuilder;
+use Drupal\Core\Session\AccountProxyInterface;
+use Drupal\Core\Url;
 use Drupal\support_ticket\Service\TicketCommentRenderer;
+use Drupal\support_ticket\StateMachine\TicketStateMachine;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -25,6 +28,8 @@ final class TicketViewBuilder extends EntityViewBuilder {
     $theme_registry,
     $entity_display_repository,
     protected readonly TicketCommentRenderer $commentRenderer,
+    protected readonly TicketStateMachine $stateMachine,
+    protected readonly AccountProxyInterface $currentUser,
   ) {
     parent::__construct(
       $entity_type,
@@ -46,6 +51,8 @@ final class TicketViewBuilder extends EntityViewBuilder {
       $container->get('theme.registry'),
       $container->get('entity_display.repository'),
       $container->get('support_ticket.comment_renderer'),
+      $container->get('support_ticket.state_machine'),
+      $container->get('current_user'),
     );
   }
 
@@ -73,6 +80,19 @@ final class TicketViewBuilder extends EntityViewBuilder {
         '#access' => $entity->access('update'),
       ],
     ];
+
+    // Offer a dedicated status-change control only when transitions are allowed
+    // and the current user may perform them.
+    $can_transition = $this->currentUser->hasPermission('transition support ticket status')
+      || $this->currentUser->hasPermission('administer support tickets');
+    if ($can_transition && $this->stateMachine->getAllowedTransitions($entity->getStatus()) !== []) {
+      $build['ticket_actions']['transition'] = [
+        '#type' => 'link',
+        '#title' => $this->t('Change status'),
+        '#url' => Url::fromRoute('entity.ticket.transition', ['ticket' => $entity->id()]),
+        '#attributes' => ['class' => ['button']],
+      ];
+    }
 
     $build['comments'] = $this->commentRenderer->build($entity, TRUE);
     $build['comments']['#weight'] = 100;
