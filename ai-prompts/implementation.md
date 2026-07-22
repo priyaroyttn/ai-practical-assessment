@@ -96,4 +96,21 @@ user should be able to add comment on the ticket rather go to different place , 
 
 change this."
 
+---
+
+**Activity:** implementation
+**Prompt (verbatim or summary):**
+> **Prompt 3.3 — permissions + roles**
+```
+Populate support_ticket.permissions.yml with granular permissions (view tickets, create
+tickets, edit tickets, transition ticket status, add comments, administer support tickets).
+If helpful, add a default "support_agent" role via config/install. Wire the entity handlers to
+these permissions. Keep it simple; no user-management UI.
+
+LOG THIS PROMPT → ai-prompts/implementation.md
+```
+
+**AI response summary:** Reorganised `support_ticket.permissions.yml` into seven granular permissions (view/create/edit/transition tickets, view/add comments, administer). Added a default `support_agent` role via `config/install/user.role.support_agent.yml` granting all non-admin permissions. Confirmed `TicketAccessControlHandler` and `TicketCommentAccessControlHandler` are wired to these permissions, and wired the previously-unused `transition support ticket status` permission into `TicketForm` so the status field only renders for users allowed to transition (or admins). No user-management UI added.
+**What I accepted:** "ticket comment add form and permission"
+**What I changed:** "comment form was not visible, added error on chat to fix"
 

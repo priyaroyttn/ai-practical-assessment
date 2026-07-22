@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - support_ticket
+id: support_agent
+label: 'Support agent'
+weight: 3
+is_admin: false
+permissions:
+  - 'access administration pages'
+  - 'access content overview'
+  - 'view the administration theme'
+  - 'view support tickets'
+  - 'create support tickets'
+  - 'edit support tickets'
+  - 'transition support ticket status'
+  - 'view support ticket comments'
+  - 'add support ticket comments'

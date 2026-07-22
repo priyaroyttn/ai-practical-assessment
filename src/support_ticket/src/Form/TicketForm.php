@@ -51,16 +51,22 @@ final class TicketForm extends ContentEntityForm {
       return $form;
     }
 
-    // Edit: show full status list; invalid transitions fail entity validation.
-    $form['status']['#access'] = TRUE;
-    $allowed = $this->stateMachine->getAllowedTransitions($ticket->getStatus());
-    if ($allowed !== []) {
-      $form['status']['#description'] = $this->t('Allowed next statuses: @statuses.', [
-        '@statuses' => implode(', ', $allowed),
-      ]);
-    }
-    else {
-      $form['status']['#description'] = $this->t('This ticket status cannot be changed further.');
+    // Edit: the status field is only editable for users allowed to transition
+    // ticket status; invalid transitions fail entity validation on save.
+    $can_transition = $this->currentUser()->hasPermission('transition support ticket status')
+      || $this->currentUser()->hasPermission('administer support tickets');
+    $form['status']['#access'] = $can_transition;
+
+    if ($can_transition) {
+      $allowed = $this->stateMachine->getAllowedTransitions($ticket->getStatus());
+      if ($allowed !== []) {
+        $form['status']['#description'] = $this->t('Allowed next statuses: @statuses.', [
+          '@statuses' => implode(', ', $allowed),
+        ]);
+      }
+      else {
+        $form['status']['#description'] = $this->t('This ticket status cannot be changed further.');
+      }
     }
 
     $form['#attached']['library'][] = 'support_ticket/ticket';

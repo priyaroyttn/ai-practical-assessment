@@ -14,7 +14,6 @@ use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\support_ticket\Entity\TicketCommentInterface;
 use Drupal\support_ticket\Entity\TicketInterface;
-use Drupal\support_ticket\Form\TicketCommentForm;
 use Psr\Log\LogLevel;
 
 /**
@@ -196,6 +195,12 @@ final class TicketCommentRenderer {
       'ticket_id' => $ticket->id(),
     ]);
 
+    // Build a fully-initialised entity form (operation, entity type, and entity
+    // wired). Passing a bare form class to the form builder would leave the
+    // entity form uninitialised, causing a null-entity fatal error.
+    $form_object = $this->entityTypeManager->getFormObject('ticket_comment', 'add');
+    $form_object->setEntity($comment);
+
     return [
       '#type' => 'container',
       '#attributes' => [
@@ -207,7 +212,7 @@ final class TicketCommentRenderer {
         '#tag' => 'h3',
         '#value' => $this->t('Add a comment'),
       ],
-      'form' => $this->formBuilder->getForm(TicketCommentForm::class, $comment),
+      'form' => $this->formBuilder->getForm($form_object),
     ];
   }
 

@@ -1,7 +1,3 @@
-administer support tickets:
-  title: 'Administer support tickets'
-  restrict access: true
-
 view support tickets:
   title: 'View support tickets'
 
@@ -13,9 +9,15 @@ edit support tickets:
 
 transition support ticket status:
   title: 'Transition support ticket status'
+  description: 'Change a ticket status through allowed workflow transitions.'
+
+view support ticket comments:
+  title: 'View support ticket comments'
 
 add support ticket comments:
   title: 'Add support ticket comments'
 
-view support ticket comments:
-  title: 'View support ticket comments'
+administer support tickets:
+  title: 'Administer support tickets'
+  description: 'Full control over tickets, comments, and configuration.'
+  restrict access: true
