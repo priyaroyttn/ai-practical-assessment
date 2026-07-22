@@ -150,7 +150,9 @@ final class TicketCommentRenderer {
     $comment_ids = $comment_storage->getQuery()
       ->accessCheck(TRUE)
       ->condition('ticket_id', $ticket->id())
-      ->sort('created', 'ASC')
+      // Newest comments first on the ticket detail page.
+      ->sort('created', 'DESC')
+      ->sort('id', 'DESC')
       ->execute();
 
     if ($comment_ids === []) {

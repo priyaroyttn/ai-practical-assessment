@@ -1,0 +1,11 @@
+entity.ticket.transition:
+  path: '/support-ticket/{ticket}/transition'
+  defaults:
+    _form: 'Drupal\support_ticket\Form\TicketStatusForm'
+    _title: 'Change ticket status'
+  requirements:
+    _permission: 'transition support ticket status+administer support tickets'
+  options:
+    parameters:
+      ticket:
+        type: 'entity:ticket'

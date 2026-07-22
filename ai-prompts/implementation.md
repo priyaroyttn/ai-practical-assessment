@@ -174,3 +174,20 @@ LOG THIS PROMPT → ai-prompts/implementation.md
 **What I accepted:** "changes are fine and accepted"
 **What I changed:** "Nothing"
 
+---
+
+**Activity:** implementation
+**Prompt (verbatim or summary):**
+> **Prompt 5.3 — comments** (asked to implement only if not already done)
+```
+Add CommentForm to add a comment to a ticket (message required; createdBy = current user;
+ticketId = the ticket). Render comments on the ticket detail page newest-first. Backend-validate
+that message is non-empty and the ticket exists.
+
+LOG THIS PROMPT → ai-prompts/implementation.md
+```
+
+**AI response summary:** Comment functionality was already implemented (Prompts 3.2/3.2.1): `TicketCommentForm` sets `createdBy` to the current user in `prepareEntity()` and `ticketId` to the parent ticket, with the add-comment form embedded on the ticket detail page via `TicketCommentRenderer`. Backend validation is enforced by base-field constraints — `message` is `required` (NotNull/NotBlank) and `ticket_id` is a required `entity_reference` whose ValidReference constraint guarantees the ticket exists. The only change needed for this prompt was the comment ordering: switched the detail-page query from oldest-first (`created ASC`) to **newest-first** (`created DESC`, tie-broken by `id DESC`) to match the spec.
+**What I accepted:** " Add comment and display comment was already added"
+**What I changed:** "updated the comments display order"
+
