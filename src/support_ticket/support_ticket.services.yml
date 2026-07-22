@@ -5,3 +5,12 @@ services:
 
   support_ticket.state_machine:
     class: Drupal\support_ticket\StateMachine\TicketStateMachine
+
+  support_ticket.comment_renderer:
+    class: Drupal\support_ticket\Service\TicketCommentRenderer
+    arguments:
+      - '@entity_type.manager'
+      - '@form_builder'
+      - '@current_user'
+      - '@date.formatter'
+      - '@logger.channel.support_ticket'

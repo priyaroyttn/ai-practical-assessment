@@ -24,6 +24,55 @@ function support_ticket_help(string $route_name, RouteMatchInterface $route_matc
 }
 
 /**
+ * Implements hook_theme().
+ *
+ * @return array<string, mixed>
+ */
+function support_ticket_theme(): array {
+  return [
+    'support_ticket_comment' => [
+      'variables' => [
+        'comment' => NULL,
+        'author_name' => '',
+        'created' => '',
+        'message' => '',
+      ],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_entity_delete().
+ *
+ * Cascade-deletes ticket comments when a ticket is removed. Comments are
+ * dependent records with no meaning without their parent ticket; orphan rows
+ * would break list/detail queries and violate the data model.
+ */
+function support_ticket_entity_delete(EntityInterface $entity): void {
+  if (!$entity instanceof TicketInterface) {
+    return;
+  }
+
+  $entity_type = \Drupal::entityTypeManager()->getDefinition('ticket_comment');
+  $table_name = $entity_type->getBaseTable();
+  if (!\Drupal::database()->schema()->tableExists($table_name)) {
+    return;
+  }
+
+  $comment_storage = \Drupal::entityTypeManager()->getStorage('ticket_comment');
+  $comment_ids = $comment_storage->getQuery()
+    ->accessCheck(FALSE)
+    ->condition('ticket_id', $entity->id())
+    ->execute();
+
+  if ($comment_ids === []) {
+    return;
+  }
+
+  $comment_storage->delete($comment_storage->loadMultiple($comment_ids));
+}
+
+/**
  * Implements hook_entity_presave().
  */
 function support_ticket_entity_presave(EntityInterface $entity): void {

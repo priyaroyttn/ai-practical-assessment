@@ -16,3 +16,6 @@ transition support ticket status:
 
 add support ticket comments:
   title: 'Add support ticket comments'
+
+view support ticket comments:
+  title: 'View support ticket comments'

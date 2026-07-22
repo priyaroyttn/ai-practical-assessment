@@ -1,0 +1,18 @@
+{#
+/**
+ * @file
+ * Theme for a single ticket comment.
+ *
+ * Available variables:
+ * - comment: The comment entity.
+ * - author_name: Display name of the comment author.
+ * - created: Formatted created date.
+ * - message: Comment body text.
+ */
+#}
+<div class="support-ticket-comment">
+  <div class="support-ticket-comment__meta">
+    {{ author_name }} · {{ created }}
+  </div>
+  <div class="support-ticket-comment__message">{{ message }}</div>
+</div>

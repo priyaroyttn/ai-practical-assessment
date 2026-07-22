@@ -34,7 +34,7 @@ use Drupal\user\EntityOwnerTrait;
   ],
   handlers: [
     'list_builder' => TicketListBuilder::class,
-    'view_builder' => 'Drupal\Core\Entity\EntityViewBuilder',
+    'view_builder' => TicketViewBuilder::class,
     'access' => TicketAccessControlHandler::class,
     'form' => [
       'default' => TicketForm::class,

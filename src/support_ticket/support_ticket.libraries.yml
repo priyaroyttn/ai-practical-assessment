@@ -1,0 +1,5 @@
+support_ticket/ticket:
+  version: 1.x
+  css:
+    theme:
+      css/support-ticket.css: {}

@@ -8,6 +8,7 @@ use Drupal\Core\Entity\ContentEntityForm;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\support_ticket\Entity\Ticket;
 use Drupal\support_ticket\Entity\TicketInterface;
+use Drupal\support_ticket\Service\TicketCommentRenderer;
 use Drupal\support_ticket\StateMachine\TicketStateMachine;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -22,11 +23,17 @@ final class TicketForm extends ContentEntityForm {
   protected TicketStateMachine $stateMachine;
 
   /**
+   * The ticket comment renderer.
+   */
+  protected TicketCommentRenderer $commentRenderer;
+
+  /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container): self {
     $instance = parent::create($container);
     $instance->stateMachine = $container->get('support_ticket.state_machine');
+    $instance->commentRenderer = $container->get('support_ticket.comment_renderer');
     return $instance;
   }
 
@@ -55,6 +62,11 @@ final class TicketForm extends ContentEntityForm {
     else {
       $form['status']['#description'] = $this->t('This ticket status cannot be changed further.');
     }
+
+    $form['#attached']['library'][] = 'support_ticket/ticket';
+    $form['ticket_comments'] = $this->commentRenderer->build($ticket, FALSE);
+    $form['ticket_comments']['#weight'] = 100;
+    $form['ticket_comments']['#tree'] = TRUE;
 
     return $form;
   }

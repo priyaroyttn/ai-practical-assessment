@@ -1,0 +1,62 @@
+/**
+ * @file
+ * Support ticket page styles.
+ */
+
+.support-ticket-comments {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #d3d4d9;
+}
+
+.support-ticket-comment-list {
+  margin: 1rem 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.support-ticket-comment {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: #f3f4f6;
+  border-radius: 4px;
+}
+
+.support-ticket-comment__meta {
+  margin-bottom: 0.5rem;
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.support-ticket-comment__message {
+  white-space: pre-wrap;
+}
+
+.support-ticket-comment-form {
+  margin-top: 1.5rem;
+}
+
+.support-ticket-actions {
+  margin: 1rem 0;
+}
+
+.support-ticket-comments-message {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+}
+
+.support-ticket-comments-message--status {
+  background: #f3f4f6;
+  border: 1px solid #d3d4d9;
+}
+
+.support-ticket-comments-message--warning {
+  background: #fff8e6;
+  border: 1px solid #f5c542;
+}
+
+.support-ticket-comments-message--error {
+  background: #fce8e8;
+  border: 1px solid #e34f4f;
+}

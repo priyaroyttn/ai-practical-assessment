@@ -7,6 +7,8 @@
 
 declare(strict_types=1);
 
+use Drupal\Core\Database\Database;
+
 /**
  * Implements hook_install().
  */
@@ -19,4 +21,26 @@ function support_ticket_install(): void {
  */
 function support_ticket_uninstall(): void {
   // Entity tables are removed automatically when custom entities are uninstalled.
+}
+
+/**
+ * Installs the TicketComment entity schema for existing sites.
+ */
+function support_ticket_update_10001(): string {
+  $entity_type_manager = \Drupal::entityTypeManager();
+  if (!$entity_type_manager->hasDefinition('ticket_comment')) {
+    return 'TicketComment entity definition is not available. Clear caches and try again.';
+  }
+
+  $entity_type = $entity_type_manager->getDefinition('ticket_comment');
+  $database = Database::getConnection();
+  $table_name = $entity_type->getBaseTable();
+
+  if ($database->schema()->tableExists($table_name)) {
+    return 'TicketComment storage table already exists.';
+  }
+
+  \Drupal::entityDefinitionUpdateManager()->installEntityType($entity_type);
+
+  return 'Installed TicketComment entity storage table.';
 }

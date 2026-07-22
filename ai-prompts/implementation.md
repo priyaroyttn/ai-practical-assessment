@@ -67,3 +67,33 @@ no bulk operation avalable on ticket listing page /admin/content/support-tickets
 
 Fix above issues and add these options close and cancel on edit and bulk edit operations.
 "
+
+---
+
+**Activity:** implementation
+**Prompt (verbatim or summary):**
+> **Prompt 3.2 — Comment entity**
+```
+Define a custom content entity "TicketComment" in src/support_ticket/src/Entity/TicketComment.php
+(base_table support_ticket_comment). Base fields: id, uuid, ticketId (entity_reference to
+support_ticket ticket entity, required), message (text_long, required), createdBy
+(entity_reference to user, required), createdAt (created). Add list builder, route/form/view
+handlers, and permissions. Ensure deleting a ticket handles its comments sensibly (explain the
+choice). 
+
+LOG THIS PROMPT → ai-prompts/implementation.md
+```
+
+**AI response summary:** Added `ticket_comment` content entity (`support_ticket_comment` table) with fields `ticket_id`, `message`, `created_by`, `created`; list builder, access handler, forms, routes, `view support ticket comments` permission, admin menu links. Ticket delete cascades to comments via `hook_entity_delete()` because comments are dependent child records.
+**What I accepted:** "I have doubt on creating a new custom entity for adding comment"
+**What I changed:** "I have asked to make changes in it. following prompt.
+
+**prompt 3.2.1:**
+
+"this is now working fine but why need a custom entity type for comment , why we can't add comment with the ticket like drupal nodes.
+
+user should be able to add comment on the ticket rather go to different place , find that ticket name then add comment. this looks bad user experience.
+
+change this."
+
+
