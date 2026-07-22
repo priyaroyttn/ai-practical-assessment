@@ -3,5 +3,5 @@ services:
     parent: logger.channel_base
     arguments: ['support_ticket']
 
-  # support_ticket.state_machine:
-  #   class: Drupal\support_ticket\StateMachine\TicketStateMachine
+  support_ticket.state_machine:
+    class: Drupal\support_ticket\StateMachine\TicketStateMachine

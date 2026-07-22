@@ -7,7 +7,10 @@
 
 declare(strict_types=1);
 
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\support_ticket\Entity\TicketInterface;
+use Drupal\support_ticket\StateMachine\InvalidTicketTransitionException;
 
 /**
  * Implements hook_help().
@@ -18,4 +21,31 @@ function support_ticket_help(string $route_name, RouteMatchInterface $route_matc
   }
 
   return NULL;
+}
+
+/**
+ * Implements hook_entity_presave().
+ */
+function support_ticket_entity_presave(EntityInterface $entity): void {
+  if (!$entity instanceof TicketInterface || $entity->isNew()) {
+    return;
+  }
+
+  $original = $entity->original;
+  if (!$original instanceof TicketInterface) {
+    return;
+  }
+
+  $from = $original->getStatus();
+  $to = $entity->getStatus();
+  if ($from === $to) {
+    return;
+  }
+
+  try {
+    \Drupal::service('support_ticket.state_machine')->assertTransition($from, $to);
+  }
+  catch (InvalidTicketTransitionException $e) {
+    throw new \Drupal\Core\Entity\EntityStorageException($e->getMessage());
+  }
 }

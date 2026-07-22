@@ -1,7 +1,18 @@
-# Granular permissions will be defined in a later step. Planned keys:
-# - view support tickets
-# - create support tickets
-# - edit support tickets
-# - transition support ticket status
-# - add support ticket comments
-# - administer support tickets
+administer support tickets:
+  title: 'Administer support tickets'
+  restrict access: true
+
+view support tickets:
+  title: 'View support tickets'
+
+create support tickets:
+  title: 'Create support tickets'
+
+edit support tickets:
+  title: 'Edit support tickets'
+
+transition support ticket status:
+  title: 'Transition support ticket status'
+
+add support ticket comments:
+  title: 'Add support ticket comments'

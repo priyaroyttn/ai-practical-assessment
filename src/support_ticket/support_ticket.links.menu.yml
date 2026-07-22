@@ -1,1 +1,13 @@
-# Menu links for Support Tickets will be added with ticket list routes.
+entity.ticket.collection:
+  title: 'Support tickets'
+  description: 'View and manage support tickets.'
+  route_name: entity.ticket.collection
+  parent: system.admin_content
+  weight: 10
+
+entity.ticket.add_form:
+  title: 'Add ticket'
+  description: 'Create a new support ticket.'
+  route_name: entity.ticket.add_form
+  parent: entity.ticket.collection
+  weight: 0
