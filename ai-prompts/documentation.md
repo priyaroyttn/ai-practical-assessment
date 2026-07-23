@@ -55,5 +55,22 @@ Reuse on real projects — Template: rules, spec, small PRs, CI, secrets local
 > ```
 
 **AI response summary:** Wrote root `README.md` (setup, tests, API, 11-criteria verification table), `pr-description.md`, `reflection.md`, and `final-ai-usage-summary.md` grounded in `ai-prompts/*.md` logs, `test-results.md`, git history, and real debugging/review outcomes. Highlighted commit `23f2134` as the key AI-mistake fix (comment form).
-**What I accepted:** *(pending)*
-**What I changed:** *(pending)*
+**What I accepted:**"Accepted All"
+**What I changed:** "Accepted All"
+
+---
+
+**Activity:** documentation (candidate info)
+**Prompt (verbatim or summary):**
+> ```
+> Fill candidate-info.md: Name / Role / Primary Technology Stack (Drupal 11 / PHP) / Primary AI
+> Tool Used (Cursor) / Project Option Selected (Option 1) / Assessment Start Date / Submission
+> Date / Project Summary / Tools Used / Setup Summary. Leave my personal fields as clearly-marked
+> placeholders for me to fill.
+>
+> LOG THIS PROMPT → ai-prompts/documentation.md
+> ```
+
+**AI response summary:** Filled `candidate-info.md` with Option 1, Drupal 11/PHP 8.3+, Cursor, project/tools/setup summaries from the actual repo; left Name, Role, Assessment Start Date, and Submission Date as clearly marked `[PLACEHOLDER]` fields for the candidate to complete before submission.
+**What I accepted:** "Accepted All"
+**What I changed:** "Added correct information for candidate"
