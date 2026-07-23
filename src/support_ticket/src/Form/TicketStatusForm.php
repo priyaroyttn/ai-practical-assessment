@@ -55,13 +55,6 @@ final class TicketStatusForm extends FormBase {
   /**
    * {@inheritdoc}
    */
-  public function form(array $form, FormStateInterface $form_state): array {
-    return $form;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
   public function buildForm(array $form, FormStateInterface $form_state, ?TicketInterface $ticket = NULL): array {
     $this->ticket = $ticket;
 

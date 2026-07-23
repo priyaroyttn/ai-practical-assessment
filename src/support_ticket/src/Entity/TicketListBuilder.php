@@ -102,6 +102,7 @@ final class TicketListBuilder extends EntityListBuilder {
       ],
       '#cache' => [
         'contexts' => [
+          'user.permissions',
           'url.query_args:keyword',
           'url.query_args:status',
         ],

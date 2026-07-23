@@ -4,6 +4,7 @@ entity.ticket.transition:
     _form: 'Drupal\support_ticket\Form\TicketStatusForm'
     _title: 'Change ticket status'
   requirements:
+    _entity_access: 'ticket.view'
     _permission: 'transition support ticket status+administer support tickets'
   options:
     parameters:
@@ -30,6 +31,7 @@ support_ticket.api.transition:
     _controller: 'Drupal\support_ticket\Controller\TicketTransitionApiController::transition'
   methods: [POST]
   requirements:
+    _entity_access: 'ticket.view'
     _permission: 'transition support ticket status+administer support tickets'
     _csrf_request_header_token: 'TRUE'
   options:

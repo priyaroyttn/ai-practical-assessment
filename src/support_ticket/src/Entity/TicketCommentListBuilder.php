@@ -70,6 +70,8 @@ final class TicketCommentListBuilder extends EntityListBuilder {
         : $this->t('No comments yet.');
     }
 
+    $build['#cache']['contexts'][] = 'user.permissions';
+
     return $build;
   }
 

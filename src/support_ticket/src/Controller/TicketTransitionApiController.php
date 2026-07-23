@@ -59,6 +59,10 @@ final class TicketTransitionApiController extends ControllerBase {
    *   200 with the updated ticket, or an error envelope (400/422/500).
    */
   public function transition(TicketInterface $ticket, Request $request): JsonResponse {
+    if (!$ticket->access('view', $this->currentUser())) {
+      return $this->error('Access denied.', 403);
+    }
+
     // 1. Parse the request body defensively.
     $payload = json_decode($request->getContent(), TRUE);
     if (!is_array($payload)) {

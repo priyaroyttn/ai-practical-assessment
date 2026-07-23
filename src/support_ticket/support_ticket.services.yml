@@ -14,3 +14,4 @@ services:
       - '@current_user'
       - '@date.formatter'
       - '@logger.channel.support_ticket'
+      - '@database'

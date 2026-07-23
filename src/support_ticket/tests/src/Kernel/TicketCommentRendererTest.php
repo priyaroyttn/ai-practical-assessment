@@ -72,6 +72,36 @@ final class TicketCommentRendererTest extends SupportTicketKernelTestBase {
   }
 
   /**
+   * Ticket view permission alone does not grant access to the comment thread.
+   */
+  public function testCommentRendererRequiresCommentViewPermission(): void {
+    $ticket = $this->createTicket();
+    $message = 'Restricted comment body.';
+
+    $comment = TicketComment::create([
+      'ticket_id' => $ticket->id(),
+      'message' => [
+        'value' => $message,
+      ],
+      'created_by' => $this->ticketUser->id(),
+    ]);
+    $comment->save();
+
+    $viewer = $this->createUser([
+      'view support tickets',
+    ]);
+    $this->setCurrentUser($viewer);
+
+    $build = $this->container
+      ->get('support_ticket.comment_renderer')
+      ->build($ticket);
+
+    $html = (string) $this->container->get('renderer')->renderRoot($build);
+    $this->assertStringNotContainsString($message, $html);
+    $this->assertStringContainsString('do not have permission to view comments', $html);
+  }
+
+  /**
    * HTML stored in comment text is filtered, not shown as raw tags.
    */
   public function testCommentRendererFiltersHtmlInMessage(): void {

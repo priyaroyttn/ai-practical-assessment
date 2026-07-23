@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\support_ticket\Service;
 
 use Drupal\Component\Render\MarkupInterface;
+use Drupal\Core\Database\Connection;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormBuilderInterface;
@@ -33,6 +34,7 @@ final class TicketCommentRenderer {
     private readonly AccountProxyInterface $currentUser,
     private readonly DateFormatterInterface $dateFormatter,
     private readonly LoggerChannelInterface $logger,
+    private readonly Connection $database,
   ) {}
 
   /**
@@ -83,7 +85,7 @@ final class TicketCommentRenderer {
     }
 
     $table_name = $this->entityTypeManager->getDefinition('ticket_comment')->getBaseTable();
-    if (!\Drupal::database()->schema()->tableExists($table_name)) {
+    if (!$this->database->schema()->tableExists($table_name)) {
       $build['error'] = $this->buildStatusMessage(
         'warning',
         $this->t('Comments are not available yet. Run database updates to finish installing this module.')
@@ -287,7 +289,6 @@ final class TicketCommentRenderer {
    */
   private function canViewComments(): bool {
     return $this->currentUser->hasPermission('view support ticket comments')
-      || $this->currentUser->hasPermission('view support tickets')
       || $this->currentUser->hasPermission('administer support tickets');
   }
 
