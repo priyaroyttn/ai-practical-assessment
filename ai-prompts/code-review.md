@@ -1,8 +1,13 @@
 # Code Review
 
+Standard entry template: **Activity** · **Prompt** · **AI response summary** · **What I accepted** · **What I changed** · **What I rejected (and why)**
+
 ---
 
-**Activity:** code review (initial findings)
+## Entry 1 — Initial module review (findings list)
+
+**Activity:** code review
+
 **Prompt (verbatim or summary):**
 > **Build guide — module review**
 ```
@@ -11,26 +16,40 @@ SQL, access checks on routes/entities, no secrets), and state-machine completene
 prioritised list of findings. Then I'll decide which to apply.
 ```
 
-**AI response summary:** Produced prioritised review findings across security/access, caching, architecture, state machine completeness, and Drupal 11 practices. Awaiting user decision on which findings to apply before writing `code-review-notes.md` and `review-fixes.md`.
-**What I accepted:** *"Accepted P1 and improvements"*
-**What I changed:** *rejected unneccessary changes*
+**AI response summary:** Produced prioritised findings (P1–P4): transition route access, JSON:API site-wide write, seed password, comment permission mismatch, list cache contexts, `\Drupal::database()` in service, and others.
+
+**What I accepted:** Accepted P1 and improvements (reviewed findings list).
+
+**What I changed:** Nothing at this stage (review only).
+
+**What I rejected (and why):** Nothing at review-only stage — deferred apply/reject/defer decisions to Entry 2 after reading the full findings list.
 
 ---
 
-**Activity:** code review (apply selected fixes + documentation)
+## Entry 2 — Apply selected fixes
+
+**Activity:** code review
+
 **Prompt (verbatim or summary):**
 > ```
 > “apply 1, 4, 5, 6, 8; reject 2; defer 3”
 > ```
-> Then (build guide follow-up):
+> Then:
 ```
-Write code-review-notes.md (AI-Assisted Review Summary; My Review Observations; Changes Made
-After Review; Suggestions Rejected and why) and review-fixes.md (each fix: what, why, commit).
-Use only the findings we actually acted on.
+Write code-review-notes.md and review-fixes.md for findings we actually acted on.
 
 LOG THIS PROMPT → ai-prompts/code-review.md
 ```
 
-**AI response summary:** Applied findings #1 (entity access on transition routes + API view check), #4 (comment permission alignment + kernel test), #5 (user.permissions cache on list builders), #6 (inject @database into comment renderer), #8 (remove empty TicketStatusForm::form()). Rejected #2 (JSON:API read_only — intentional for assessment). Deferred #3 (seed password). Wrote `code-review-notes.md` and `review-fixes.md`.
-**What I accepted:** "apply 1, 4, 5, 6, 8; reject 2; defer 3"
+**AI response summary:** Applied #1 (entity access on transition routes + API view check), #4 (comment permission alignment), #5 (cache contexts), #6 (inject `@database`), #8 (remove empty `form()`). Wrote `code-review-notes.md` and `review-fixes.md`.
+
+**What I accepted:** Apply 1, 4, 5, 6, 8; reject 2; defer 3.
+
 **What I changed:** Nothing beyond the selected findings.
+
+**What I rejected (and why):**
+- **#2 (JSON:API `read_only = FALSE` site-wide)** — Intentional for assessment API demo; entity access still gates writes.
+- **#3 (hardcoded seed password)** — Deferred; acceptable for local dev with documentation.
+- **Other open findings (#7, #9–#12)** — Not in apply set; left for future if needed.
+
+**Commit:** `80da93b` — *docs: code review notes and fixes* (includes code changes for findings #1, #4, #5, #6, #8 plus `code-review-notes.md` and `review-fixes.md`).

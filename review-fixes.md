@@ -2,7 +2,7 @@
 
 User decision: **apply 1, 4, 5, 6, 8; reject 2; defer 3**
 
-> **Commit:** uncommitted at time of writing — suggested message below.
+> **Commit:** `80da93b` — *docs: code review notes and fixes*
 
 Suggested commit message:
 
