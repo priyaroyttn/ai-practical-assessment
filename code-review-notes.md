@@ -32,7 +32,7 @@ Fifteen findings were prioritised (P1–P4). The user applied **five** fixes, **
 
 3. **`TicketCommentRenderer.php`** — `canViewComments()` now requires `view support ticket comments` (or administer); injected `Connection` replaces `\Drupal::database()`.
 
-4. **`support_ticket.services.yml`** — Added `@database` argument to `support_ticket.comment_renderer`.
+4. **`support_ticket.services.yml`** — Added `@database` argument to `support_ticket.comment_renderer`. **Requires `drush cr`** on the Drupal site after deploy or sync (see `debugging-notes.md` Issue 2).
 
 5. **`TicketListBuilder.php`** — Added `user.permissions` to render cache contexts.
 

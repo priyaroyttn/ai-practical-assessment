@@ -130,6 +130,33 @@ docker exec mydrupal11site_appserver_1 bash -lc \
   'cd /app && vendor/bin/drush updatedb -y && vendor/bin/drush cr'
 ```
 
+## Syncing from the assessment repo
+
+Module source of truth: `ai-practical-assessment/src/support_ticket/`.
+
+Copy into your Drupal site (example paths):
+
+```bash
+rsync -av /path/to/ai-practical-assessment/src/support_ticket/ \
+  /path/to/drupal/web/modules/custom/support_ticket/
+
+docker exec mydrupal11site_appserver_1 bash -lc 'cd /app && vendor/bin/drush cr'
+```
+
+Always run **`drush cr`** after syncing `support_ticket.services.yml`, routing, or service class changes.
+
+## Troubleshooting
+
+### `ArgumentCountError` on `TicketCommentRenderer::__construct()` (5 passed, 6 expected)
+
+**Symptom:** White screen / dblog error on ticket view, edit, or add after pulling code-review fix #6.
+
+**Cause:** Drupal's compiled service container is stale; `support_ticket.services.yml` now passes `@database` as a sixth argument but cache was not rebuilt.
+
+**Fix:** `drush cr` (no code change in the assessment repo if already at commit `80da93b` or later).
+
+See [debugging-notes.md](../debugging-notes.md) Issue 2.
+
 ## Related docs
 
 - [schema-or-migrations/README.md](schema-or-migrations/README.md) — entity schema details and optional SQL dump

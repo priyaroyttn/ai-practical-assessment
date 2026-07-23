@@ -1,4 +1,10 @@
-# Debugging Notes — Ticket comment form on detail page
+# Debugging Notes
+
+This file records real issues encountered during the assessment and how they were resolved.
+
+---
+
+# Issue 1 — Ticket comment form on detail page
 
 ## Problem
 
@@ -113,3 +119,72 @@ rsync -av /Users/priyaroy/ai-practical-assessment/src/support_ticket/ \
 
 docker exec mydrupal11site_appserver_1 bash -lc 'cd /app && vendor/bin/drush cr'
 ```
+
+---
+
+# Issue 2 — `ArgumentCountError` on ticket view / edit / add (stale service container)
+
+## Problem
+
+After syncing code-review fix **#6** (inject `@database` into `TicketCommentRenderer`), ticket pages crashed:
+
+```
+ArgumentCountError: Too few arguments to function
+Drupal\support_ticket\Service\TicketCommentRenderer::__construct(),
+5 passed ... and exactly 6 expected
+```
+
+Affected routes included:
+
+- `/support-ticket/{id}` (view)
+- `/support-ticket/{id}/edit` (edit)
+- `/admin/content/support-tickets/add` (add — via `TicketForm` embedding read-only comments)
+
+Logged in Drupal dblog (e.g. event 89).
+
+## How I Investigated
+
+1. Confirmed `TicketCommentRenderer::__construct()` expects **6** arguments (including `Connection $database`) in `src/support_ticket/src/Service/TicketCommentRenderer.php`.
+2. Confirmed `support_ticket.services.yml` in the assessment repo **already lists** six arguments, ending with `@database` (commit `80da93b`).
+3. Compared assessment repo (`ai-practical-assessment/src/support_ticket/`) with the running site (`web/modules/custom/support_ticket/` in Docker `/app`) — YAML and PHP were in sync.
+4. Concluded Drupal was still using a **compiled service container** built before `@database` was added to `support_ticket.comment_renderer`.
+
+## How AI Helped
+
+- Mapped the error to a constructor/DI mismatch, not missing PHP in the repo.
+- Verified files on disk vs container; identified cache rebuild as the fix (no additional code change required).
+
+## What I Validated
+
+| Check | Result |
+|-------|--------|
+| `support_ticket.services.yml` includes `@database` as 6th argument | **Yes** (assessment repo + Docker `/app`) |
+| `drush cr` after sync | **Fixes** — `drush php:eval` loads `support_ticket.comment_renderer` without error |
+| Ticket view / edit / add in browser | **Works** after cache rebuild |
+
+## Final Fix
+
+**No new code commit required** — fix was already in **`80da93b`** (`support_ticket.services.yml` + `TicketCommentRenderer.php`).
+
+**Runtime fix:** rebuild Drupal's container cache after syncing module files:
+
+```bash
+# Sync assessment module → local Drupal site (if not already done)
+rsync -av /path/to/ai-practical-assessment/src/support_ticket/ \
+  /path/to/drupal/web/modules/custom/support_ticket/
+
+# Required whenever services.yml or service constructors change
+docker exec mydrupal11site_appserver_1 bash -lc 'cd /app && vendor/bin/drush cr'
+```
+
+### Key lesson
+
+When a service class gains constructor dependencies, update **`support_ticket.services.yml`** in the assessment repo **and** run **`drush cr`** on the Drupal site. Syncing PHP without rebuilding cache leaves the old compiled container (wrong argument count).
+
+### Where the code lives
+
+| Location | Role |
+|----------|------|
+| `ai-practical-assessment/src/support_ticket/` | **Source of truth** (assessment repo) |
+| `my_sited11_name_dir/web/modules/custom/support_ticket/` | Local Drupal site copy (rsync target) |
+| Docker `/app/web/modules/custom/support_ticket/` | Runtime copy used by `http://127.0.0.1:51415` |

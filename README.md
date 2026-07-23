@@ -33,6 +33,20 @@ Or sync during development:
 rsync -av src/support_ticket/ /path/to/drupal/web/modules/custom/support_ticket/
 ```
 
+**After every sync** (especially `support_ticket.services.yml`, `support_ticket.routing.yml`, or PHP service changes), rebuild cache:
+
+```bash
+drush cr
+```
+
+Docker:
+
+```bash
+docker exec mydrupal11site_appserver_1 bash -lc 'cd /app && vendor/bin/drush cr'
+```
+
+Skipping `drush cr` after a service definition change can cause `ArgumentCountError` on ticket pages — see [debugging-notes.md](debugging-notes.md) (Issue 2).
+
 ### 2. Configure database credentials (not in this repo)
 
 Create `web/sites/default/settings.local.php` on your Drupal site with MySQL credentials. See [database/setup-notes.md](database/setup-notes.md) for an example. **Never commit** `settings.local.php` or `.env` files.

@@ -36,6 +36,25 @@ LOG THIS PROMPT → ai-prompts/debugging.md
 
 ---
 
+## Entry 2 — `ArgumentCountError` after code-review DI fix (stale cache)
+
+**Activity:** debugging
+
+**Prompt (verbatim or summary):**
+> Ticket view/edit/add crash with:
+> `ArgumentCountError: Too few arguments to function TicketCommentRenderer::__construct(), 5 passed ... 6 expected`
+> User asked where fixes were made (no new files in assessment repo) and to update related `.md` files.
+
+**AI response summary:** Code fix already in assessment repo commit `80da93b` (`@database` in `support_ticket.services.yml`). Runtime failure was stale Drupal container cache after sync without `drush cr`. Documented in `debugging-notes.md` Issue 2, `README.md`, `review-fixes.md`, `code-review-notes.md`, `database/setup-notes.md`.
+
+**What I accepted:** `drush cr` as the fix; documentation updates in assessment repo.
+
+**What I changed:** Updated debugging and setup docs; no additional PHP/YAML changes required.
+
+**What I rejected (and why):** Nothing — no code revert; DI fix from code review retained.
+
+---
+
 ## Other debugging sessions
 
-No other distinct debugging sessions were logged beyond the ticket comment form issues above.
+Issue 1 (comment form) is documented above. Issue 2 (service container) is Entry 2.

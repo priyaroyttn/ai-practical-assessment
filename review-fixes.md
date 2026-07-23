@@ -63,7 +63,7 @@ remove dead TicketStatusForm::form() stub.
 - `src/support_ticket/src/Service/TicketCommentRenderer.php`
 - `src/support_ticket/support_ticket.services.yml`
 
----
+**Troubleshooting:** If ticket view/edit/add throws `ArgumentCountError: Too few arguments to function TicketCommentRenderer::__construct(), 5 passed ... 6 expected`, the PHP and YAML in the repo are usually correct — run **`drush cr`** on the Drupal site after syncing. See [debugging-notes.md](debugging-notes.md) Issue 2.
 
 ## Fix 8 — Remove empty `TicketStatusForm::form()`
 
