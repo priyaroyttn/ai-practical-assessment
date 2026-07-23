@@ -30,12 +30,14 @@ final class TicketCommentForm extends ContentEntityForm {
 
     if ($comment->isNew()) {
       $form['created_by']['#access'] = FALSE;
-      $form['actions']['submit']['#value'] = $this->t('Add comment');
 
-      $ticket = $comment->get('ticket_id')->entity;
-      if ($ticket instanceof TicketInterface) {
-        $form['#action'] = $ticket->toUrl('canonical')->toString();
-      }
+      // Hidden reference widgets are not submitted (#access FALSE), so persist the
+      // parent ticket ID via a value element that is always included in POST.
+      $ticket_id = $comment->getTicketId();
+      $form['support_ticket_parent_ticket_id'] = [
+        '#type' => 'value',
+        '#value' => $ticket_id,
+      ];
 
       return $form;
     }
@@ -43,6 +45,19 @@ final class TicketCommentForm extends ContentEntityForm {
     $form['created_by']['#disabled'] = TRUE;
 
     return $form;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function actions(array $form, FormStateInterface $form_state): array {
+    $actions = parent::actions($form, $form_state);
+
+    if ($this->entity->isNew()) {
+      $actions['submit']['#value'] = $this->t('Add comment');
+    }
+
+    return $actions;
   }
 
   /**
@@ -65,6 +80,14 @@ final class TicketCommentForm extends ContentEntityForm {
     /** @var \Drupal\support_ticket\Entity\TicketCommentInterface $comment */
     $comment = $this->entity;
     $is_new = $comment->isNew();
+
+    if ($is_new && $comment->get('ticket_id')->isEmpty()) {
+      $ticket_id = (int) $form_state->getValue('support_ticket_parent_ticket_id');
+      if ($ticket_id > 0) {
+        $comment->setTicketId($ticket_id);
+      }
+    }
+
     $result = parent::save($form, $form_state);
 
     if ($is_new) {

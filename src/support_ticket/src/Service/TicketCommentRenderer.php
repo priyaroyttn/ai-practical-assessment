@@ -48,6 +48,14 @@ final class TicketCommentRenderer {
     $build = [
       '#type' => 'container',
       '#attributes' => ['class' => ['support-ticket-comments']],
+      '#cache' => [
+        'tags' => [
+          'ticket:' . $ticket->id(),
+          'support_ticket:ticket:' . $ticket->id() . ':comments',
+        ],
+        'contexts' => ['user.permissions'],
+        'max-age' => 0,
+      ],
     ];
 
     $build['heading'] = [
@@ -107,10 +115,12 @@ final class TicketCommentRenderer {
     }
     else {
       $build['list'] = [
-        '#theme' => 'item_list',
-        '#items' => $items,
+        '#type' => 'container',
         '#attributes' => ['class' => ['support-ticket-comment-list']],
       ];
+      foreach ($items as $delta => $item) {
+        $build['list']['comment_' . $delta] = $item;
+      }
     }
 
     if ($include_form && $this->canAddComments()) {
@@ -148,8 +158,9 @@ final class TicketCommentRenderer {
    */
   private function loadCommentItems(TicketInterface $ticket): array {
     $comment_storage = $this->entityTypeManager->getStorage('ticket_comment');
+    // Section access is already checked in build(); load by ticket ID directly.
     $comment_ids = $comment_storage->getQuery()
-      ->accessCheck(TRUE)
+      ->accessCheck(FALSE)
       ->condition('ticket_id', $ticket->id())
       // Newest comments first on the ticket detail page.
       ->sort('created', 'DESC')
@@ -165,9 +176,11 @@ final class TicketCommentRenderer {
       if (!$comment instanceof TicketCommentInterface) {
         continue;
       }
+      if (!$comment->access('view')) {
+        continue;
+      }
       $author = $comment->get('created_by')->entity;
       $created_time = $comment->getCreatedTime();
-      $message_item = $comment->get('message')->first();
       $items[] = [
         '#theme' => 'support_ticket_comment',
         '#comment' => $comment,
@@ -175,10 +188,9 @@ final class TicketCommentRenderer {
         '#created' => $created_time !== NULL
           ? $this->dateFormatter->format($created_time, 'short')
           : (string) $this->t('Unknown date'),
-        '#message' => [
-          '#type' => 'processed_text',
-          '#text' => $message_item?->value ?? '',
-          '#format' => $message_item?->format ?: filter_fallback_format(),
+        '#message' => $comment->getMessage(),
+        '#cache' => [
+          'tags' => $comment->getCacheTags(),
         ],
       ];
     }
@@ -204,19 +216,12 @@ final class TicketCommentRenderer {
     $form_object = $this->entityTypeManager->getFormObject('ticket_comment', 'add');
     $form_object->setEntity($comment);
 
-    return [
-      '#type' => 'container',
-      '#attributes' => [
-        'class' => ['support-ticket-comment-form'],
-        'id' => 'support-ticket-comment-form',
-      ],
-      'heading' => [
-        '#type' => 'html_tag',
-        '#tag' => 'h3',
-        '#value' => $this->t('Add a comment'),
-      ],
-      'form' => $this->formBuilder->getForm($form_object),
-    ];
+    $form = $this->formBuilder->getForm($form_object);
+    $form['#prefix'] = '<div id="support-ticket-comment-form" class="support-ticket-comment-form"><h3>' . $this->t('Add a comment') . '</h3>';
+    $form['#suffix'] = '</div>';
+    $form['#cache']['max-age'] = 0;
+
+    return $form;
   }
 
   /**

@@ -76,6 +76,14 @@ final class TicketViewBuilder extends EntityViewBuilder {
     $description = $build['description'] ?? NULL;
     unset($build['description']);
 
+    if ($description === NULL) {
+      $description = [
+        '#type' => 'processed_text',
+        '#text' => $entity->getDescription(),
+        '#format' => filter_fallback_format(),
+      ];
+    }
+
     // Fields rendered explicitly in the detail template.
     foreach (['title', 'priority', 'status', 'assigned_to', 'created_by', 'created', 'changed'] as $field_name) {
       unset($build[$field_name]);
@@ -130,12 +138,26 @@ final class TicketViewBuilder extends EntityViewBuilder {
 
     $comments = $this->commentRenderer->build($entity, TRUE);
 
+    $cache = $build['#cache'] ?? [];
+    $cache['tags'] = array_values(array_unique(array_merge(
+      $cache['tags'] ?? [],
+      [
+        'ticket:' . $entity->id(),
+        'support_ticket:ticket:' . $entity->id() . ':comments',
+      ],
+    )));
+    $cache['contexts'] = array_values(array_unique(array_merge(
+      $cache['contexts'] ?? [],
+      ['user.permissions'],
+    )));
+    $cache['max-age'] = 0;
+
     return [
       '#theme' => 'support_ticket_detail',
       '#attached' => [
         'library' => ['support_ticket/ticket'],
       ],
-      '#cache' => $build['#cache'] ?? [],
+      '#cache' => $cache,
       '#title' => $entity->getTitle(),
       '#status' => $entity->getStatus(),
       '#status_class' => $this->statusSlug($entity->getStatus()),

@@ -10,7 +10,6 @@ weight: 3
 is_admin: false
 permissions:
   - 'access administration pages'
-  - 'access content overview'
   - 'view the administration theme'
   - 'view support tickets'
   - 'create support tickets'

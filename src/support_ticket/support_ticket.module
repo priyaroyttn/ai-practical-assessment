@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\support_ticket\Entity\TicketCommentInterface;
 use Drupal\support_ticket\Entity\TicketInterface;
 use Drupal\support_ticket\StateMachine\InvalidTicketTransitionException;
 
@@ -78,6 +79,40 @@ function support_ticket_preprocess_page_title(array &$variables): void {
 }
 
 /**
+ * Invalidates the parent ticket render cache when its comment thread changes.
+ */
+function support_ticket_invalidate_ticket_comment_cache(int $ticket_id): void {
+  if ($ticket_id <= 0) {
+    return;
+  }
+
+  \Drupal::service('cache_tags.invalidator')->invalidateTags([
+    'ticket:' . $ticket_id,
+    'support_ticket:ticket:' . $ticket_id . ':comments',
+  ]);
+}
+
+/**
+ * Implements hook_entity_insert().
+ */
+function support_ticket_entity_insert(EntityInterface $entity): void {
+  if ($entity instanceof TicketCommentInterface) {
+    $ticket_id = (int) $entity->get('ticket_id')->target_id;
+    support_ticket_invalidate_ticket_comment_cache($ticket_id);
+  }
+}
+
+/**
+ * Implements hook_entity_update().
+ */
+function support_ticket_entity_update(EntityInterface $entity): void {
+  if ($entity instanceof TicketCommentInterface) {
+    $ticket_id = (int) $entity->get('ticket_id')->target_id;
+    support_ticket_invalidate_ticket_comment_cache($ticket_id);
+  }
+}
+
+/**
  * Implements hook_entity_delete().
  *
  * Cascade-deletes ticket comments when a ticket is removed. Comments are
@@ -85,6 +120,12 @@ function support_ticket_preprocess_page_title(array &$variables): void {
  * would break list/detail queries and violate the data model.
  */
 function support_ticket_entity_delete(EntityInterface $entity): void {
+  if ($entity instanceof TicketCommentInterface) {
+    $ticket_id = (int) $entity->get('ticket_id')->target_id;
+    support_ticket_invalidate_ticket_comment_cache($ticket_id);
+    return;
+  }
+
   if (!$entity instanceof TicketInterface) {
     return;
   }
@@ -112,6 +153,13 @@ function support_ticket_entity_delete(EntityInterface $entity): void {
  * Implements hook_entity_presave().
  */
 function support_ticket_entity_presave(EntityInterface $entity): void {
+  if ($entity instanceof TicketCommentInterface) {
+    if ($entity->isNew() && $entity->get('created_by')->isEmpty()) {
+      $entity->setCreatedById((int) \Drupal::currentUser()->id());
+    }
+    return;
+  }
+
   if (!$entity instanceof TicketInterface || $entity->isNew()) {
     return;
   }

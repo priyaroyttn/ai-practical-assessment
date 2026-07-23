@@ -5,4 +5,8 @@ core_version_requirement: ^11
 package: Custom
 php: 8.3
 dependencies:
+  - drupal:field
+  - drupal:text
+  - drupal:options
+  - drupal:filter
   - drupal:jsonapi
