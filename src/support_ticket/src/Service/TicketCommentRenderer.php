@@ -12,6 +12,7 @@ use Drupal\Core\Link;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\support_ticket\Form\TicketAddCommentForm;
 use Drupal\support_ticket\Entity\TicketCommentInterface;
 use Drupal\support_ticket\Entity\TicketInterface;
 use Psr\Log\LogLevel;
@@ -185,10 +186,8 @@ final class TicketCommentRenderer {
         '#theme' => 'support_ticket_comment',
         '#comment' => $comment,
         '#author_name' => $author ? $author->getDisplayName() : (string) $this->t('Unknown'),
-        '#created' => $created_time !== NULL
-          ? $this->dateFormatter->format($created_time, 'short')
-          : (string) $this->t('Unknown date'),
-        '#message' => $comment->getMessage(),
+        '#created' => $this->formatCommentDate($created_time),
+        '#message' => $this->buildCommentMessage($comment),
         '#cache' => [
           'tags' => $comment->getCacheTags(),
         ],
@@ -199,29 +198,59 @@ final class TicketCommentRenderer {
   }
 
   /**
+   * Builds the filtered comment body for display.
+   *
+   * @return array<string, mixed>
+   *   A processed_text render array.
+   */
+  private function buildCommentMessage(TicketCommentInterface $comment): array {
+    $message_item = $comment->get('message')->first();
+
+    return [
+      '#type' => 'processed_text',
+      '#text' => $message_item?->value ?? '',
+      '#format' => $message_item?->format ?: filter_fallback_format(),
+    ];
+  }
+
+  /**
+   * Formats a comment timestamp for display.
+   */
+  private function formatCommentDate(?int $timestamp): string {
+    if ($timestamp === NULL) {
+      return (string) $this->t('Unknown date');
+    }
+
+    try {
+      return $this->dateFormatter->format($timestamp, 'short');
+    }
+    catch (\Throwable) {
+      return $this->dateFormatter->format($timestamp, 'custom', 'Y-m-d H:i');
+    }
+  }
+
+  /**
    * Builds the add-comment form for a ticket.
    *
    * @return array<string, mixed>
    *   A render array.
    */
   private function buildCommentForm(TicketInterface $ticket): array {
-    $comment_storage = $this->entityTypeManager->getStorage('ticket_comment');
-    $comment = $comment_storage->create([
-      'ticket_id' => $ticket->id(),
-    ]);
+    $form = $this->formBuilder->getForm(TicketAddCommentForm::class, $ticket);
 
-    // Build a fully-initialised entity form (operation, entity type, and entity
-    // wired). Passing a bare form class to the form builder would leave the
-    // entity form uninitialised, causing a null-entity fatal error.
-    $form_object = $this->entityTypeManager->getFormObject('ticket_comment', 'add');
-    $form_object->setEntity($comment);
-
-    $form = $this->formBuilder->getForm($form_object);
-    $form['#prefix'] = '<div id="support-ticket-comment-form" class="support-ticket-comment-form"><h3>' . $this->t('Add a comment') . '</h3>';
-    $form['#suffix'] = '</div>';
-    $form['#cache']['max-age'] = 0;
-
-    return $form;
+    return [
+      '#type' => 'container',
+      '#attributes' => [
+        'id' => 'support-ticket-comment-form',
+        'class' => ['support-ticket-comment-form'],
+      ],
+      'heading' => [
+        '#type' => 'html_tag',
+        '#tag' => 'h3',
+        '#value' => $this->t('Add a comment'),
+      ],
+      'inner' => $form,
+    ];
   }
 
   /**

@@ -34,3 +34,20 @@ LOG THIS PROMPT → ai-prompts/testing.md
 **AI response summary:** Prompt 8.1 is **substantively complete**. Kernel state-machine and validation tests, `test-strategy.md`, and `tests/README.md` (repo root + module `tests/README.md`) are in place. All three suites pass on Docker (Unit 20/35, Kernel 39+/333+, Functional 1/30). **One intentional deviation:** functional test covers create→list→view→update→**status transition** instead of **add comment** (comment covered in kernel layer). API/JSON:API transition endpoint remains documented as not covered in PHPUnit.
 **What I accepted:** Functional test replacement (`testTicketLifecycle`).
 **What I changed:** Added `src/support_ticket/tests/README.md`; updated `test-results.md` with final functional PASS.
+
+---
+
+**Activity:** testing
+**Prompt (verbatim or summary):**
+> **Prompt 8.2 — test-results.md from raw output**
+```
+I ran the tests. Here is the raw output I paste below. Turn it into test-results.md: what ran,
+pass/fail counts, what each test proves (especially the state-machine rules), and anything
+still failing with next steps. Do not invent results — use only what I paste.
+
+LOG THIS PROMPT → ai-prompts/testing.md
+```
+
+**AI response summary:** Confirmed all three suite outputs were already captured in the user's terminal (Unit 20/35, Kernel 39/333, Functional 1/30 — all PASS). Rewrote `test-results.md` with verbatim raw output blocks, summary table, state-machine rule tables, per-suite “what it proves”, non-blocking warning, and commands. Noted Kernel may show 40 tests if `TicketCommentRendererTest` was synced after the recorded run. No failures; no next steps required.
+**What I accepted:** "added the results"
+**What I changed:** `test-results.md` finalized from real terminal output.

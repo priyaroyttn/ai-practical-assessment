@@ -42,7 +42,7 @@ abstract class SupportTicketKernelTestBase extends KernelTestBase {
     $this->installEntitySchema('user');
     $this->installEntitySchema('ticket');
     $this->installEntitySchema('ticket_comment');
-    $this->installConfig('filter');
+    $this->installConfig(['filter', 'system']);
 
     $this->ticketUser = $this->createUser([], NULL, FALSE, [
       'name' => 'ticket_kernel_user',

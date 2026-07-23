@@ -33,7 +33,7 @@ final class TicketCommentForm extends ContentEntityForm {
 
       // Hidden reference widgets are not submitted (#access FALSE), so persist the
       // parent ticket ID via a value element that is always included in POST.
-      $ticket_id = $comment->getTicketId();
+      $ticket_id = (int) ($comment->get('ticket_id')->target_id ?? 0);
       $form['support_ticket_parent_ticket_id'] = [
         '#type' => 'value',
         '#value' => $ticket_id,
@@ -63,6 +63,29 @@ final class TicketCommentForm extends ContentEntityForm {
   /**
    * {@inheritdoc}
    */
+  public function buildEntity(array $form, FormStateInterface $form_state) {
+    /** @var \Drupal\support_ticket\Entity\TicketCommentInterface $entity */
+    $entity = parent::buildEntity($form, $form_state);
+
+    if ($entity->isNew()) {
+      if ($entity->get('ticket_id')->isEmpty()) {
+        $ticket_id = (int) $form_state->getValue('support_ticket_parent_ticket_id');
+        if ($ticket_id > 0) {
+          $entity->setTicketId($ticket_id);
+        }
+      }
+
+      if ($entity->get('created_by')->isEmpty()) {
+        $entity->setCreatedById((int) $this->currentUser()->id());
+      }
+    }
+
+    return $entity;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   protected function prepareEntity(): void {
     parent::prepareEntity();
     /** @var \Drupal\support_ticket\Entity\TicketCommentInterface $comment */
@@ -70,6 +93,25 @@ final class TicketCommentForm extends ContentEntityForm {
 
     if ($comment->isNew() && $comment->get('created_by')->isEmpty()) {
       $comment->setCreatedById((int) $this->currentUser()->id());
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function validateForm(array &$form, FormStateInterface $form_state): void {
+    parent::validateForm($form, $form_state);
+
+    if (!$this->entity->isNew()) {
+      return;
+    }
+
+    $ticket_id = (int) $form_state->getValue('support_ticket_parent_ticket_id');
+    if ($ticket_id <= 0 && $this->entity->get('ticket_id')->isEmpty()) {
+      $form_state->setErrorByName(
+        'message',
+        $this->t('Cannot add a comment without a parent ticket.')
+      );
     }
   }
 

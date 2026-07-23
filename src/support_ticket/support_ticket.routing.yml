@@ -10,6 +10,20 @@ entity.ticket.transition:
       ticket:
         type: 'entity:ticket'
 
+support_ticket.ticket.add_comment:
+  path: '/support-ticket/{ticket}/comments/add'
+  defaults:
+    _form: 'Drupal\support_ticket\Form\TicketAddCommentForm'
+    _title: 'Add comment'
+  requirements:
+    _entity_access: 'ticket.view'
+    _permission: 'add support ticket comments+administer support tickets'
+  options:
+    parameters:
+      ticket:
+        type: 'entity:ticket'
+    no_cache: 'TRUE'
+
 support_ticket.api.transition:
   path: '/api/support-ticket/{ticket}/transition'
   defaults:
