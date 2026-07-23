@@ -31,3 +31,29 @@ Code review — Self-review + AI review prompt; notes in code-review-notes.md
 What to avoid sharing — Credentials, production data, full settings.php
 Reuse on real projects — Template: rules, spec, small PRs, CI, secrets local
 **What I changed:** "Accepted All"
+
+---
+
+**Activity:** documentation (final deliverables)
+**Prompt (verbatim or summary):**
+> ```
+> Write four files:
+> - README.md: project summary; prerequisites (Drupal 11, PHP 8.3+, Composer, Drush, MySQL/MariaDB);
+>   EXACT setup steps to copy src/support_ticket into web/modules/custom, enable it, run seed,
+>   and open the ticket list; how to run the tests; how to hit the API; and a mapping of each of
+>   the 11 Core acceptance criteria to how to verify it manually.
+> - pr-description.md: Summary; Features Implemented; Technical Changes; Database Changes; Testing
+>   Done; AI Usage Summary; Screenshots/Demo Notes (placeholders I'll fill); Known Limitations;
+>   Future Improvements.
+> - reflection.md: What I Built; How I Used AI across the lifecycle; What AI Helped With Most; What
+>   AI Got Wrong; How I Validated AI Output; What I Would Improve Next; Reusable Workflow.
+> - final-ai-usage-summary.md: a concise summary of AI usage across the whole project with pointers
+>   to the ai-prompts/ files and to key commits (e.g. the commit where I fixed an AI mistake).
+> Base reflection and AI-usage strictly on what really happened in my ai-prompts logs.
+>
+> LOG THIS PROMPT → ai-prompts/documentation.md
+> ```
+
+**AI response summary:** Wrote root `README.md` (setup, tests, API, 11-criteria verification table), `pr-description.md`, `reflection.md`, and `final-ai-usage-summary.md` grounded in `ai-prompts/*.md` logs, `test-results.md`, git history, and real debugging/review outcomes. Highlighted commit `23f2134` as the key AI-mistake fix (comment form).
+**What I accepted:** *(pending)*
+**What I changed:** *(pending)*
